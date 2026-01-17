@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legilimens — Gallery of Minds</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Quicksand:wght@300;500&display=swap');
+
+        :root {
+            --background-dark: #070300;
+            --card-overlay: rgba(15, 8, 4, 0.9);
+            --ritual-orange: #ff8c00;
+            --truth-crimson: #ff2200;
+            --text-muted: #8a6b5d;
+            --text-pure: #ffffff;
+            --font-ritual: 'Cinzel', serif;
+            --font-interface: 'Quicksand', sans-serif;
+            --intro-gold: #f0d5a2;
+        }
+
+        /* --- Global Scrollbar Reset --- */
+        html, body {
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+
+        html::-webkit-scrollbar, 
+        body::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, and Opera */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            color: var(--text-pure);
+            font-family: var(--font-interface);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4rem 2rem;
+            cursor: none; 
+        }
+
+        /* --- Cinematic Overlay (Intro & Outro) --- */
+        #prologue-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+            transition: opacity 3s ease, visibility 3s;
+        }
+
+        .prologue-text {
+            font-family: var(--font-ritual);
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--intro-gold);
+            max-width: 700px;
+            line-height: 2.5;
+            letter-spacing: 0.3rem;
+            opacity: 0;
+            filter: blur(10px);
+            transition: opacity 2s ease, filter 2s ease, transform 3s ease;
+            position: absolute;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px rgba(240, 213, 162, 0.4);
+        }
+
+        .prologue-text.active {
+            opacity: 1;
+            filter: blur(0px);
+            transform: scale(1.05);
+        }
+
+        .skip-intro {
+            position: absolute;
+            bottom: 3rem;
+            font-size: 0.6rem;
+            letter-spacing: 6px;
+            color: #444;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: color 0.5s;
+            z-index: 2100;
+        }
+        .skip-intro:hover { color: var(--intro-gold); }
+
+        /* --- Background & UI --- */
+        #ritual-background-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4;
+            transition: opacity 3s ease;
+        }
+
+        .gallery-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4rem;
+            width: 100%;
+            max-width: 600px;
+            z-index: 10;
+            opacity: 0; 
+            transition: opacity 3s ease;
+        }
+
+        .gallery-container.visible {
+            opacity: 1;
+        }
+
+        /* --- Ritual Card (Vessel) --- */
+        .psychic-vessel {
+            background: var(--card-overlay);
+            width: 100%;
+            padding: 3.5rem 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 140, 0, 0.08);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(15px);
+            text-align: center;
+            position: relative;
+            transition: transform 0.4s ease, border-color 0.5s ease, opacity 2s ease;
+        }
+
+        .psychic-vessel.is-unlocked {
+            border-color: rgba(255, 34, 0, 0.6);
+            box-shadow: 0 0 30px rgba(255, 34, 0, 0.1);
+        }
+
+        .ritual-header {
+            font-family: var(--font-ritual);
+            font-size: 0.65rem;
+            letter-spacing: 5px;
+            color: var(--ritual-orange);
+            margin-bottom: 2rem;
+            opacity: 0.6;
+            text-transform: uppercase;
+        }
+
+        .cognition-viewport {
+            position: relative;
+            min-height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .surface-projection {
+            font-family: var(--font-ritual);
+            font-size: 1.4rem;
+            line-height: 1.4;
+            color: var(--text-pure);
+            transition: opacity 0.5s ease;
+            text-transform: uppercase;
+        }
+
+        .is-unlocked .surface-projection {
+            opacity: 0.3;
+        }
+
+        .subconscious-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 5;
+            clip-path: circle(0px at 0px 0px);
+            background: var(--card-overlay); 
+        }
+
+        .hidden-revelation-text {
+            font-family: var(--font-ritual);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--truth-crimson);
+            text-shadow: 0 0 20px rgba(255, 34, 0, 0.7);
+            width: 100%;
+            text-transform: uppercase;
+        }
+
+        .incantation-chamber {
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .incantation-input {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 140, 0, 0.15);
+            color: var(--ritual-orange);
+            font-family: monospace;
+            font-size: 1rem;
+            padding: 0.8rem 1rem;
+            border-radius: 2px;
+            width: 220px;
+            text-align: center;
+            letter-spacing: 4px;
+            outline: none;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .incantation-input:focus {
+            border-color: var(--ritual-orange);
+        }
+
+        .is-unlocked .incantation-input {
+            border-color: var(--truth-crimson);
+            color: var(--truth-crimson);
+            pointer-events: none;
+        }
+
+        .incantation-label {
+            font-size: 0.55rem;
+            letter-spacing: 3px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* --- Psychic Focus --- */
+        #psychic-eye-focus {
+            position: fixed;
+            width: 32px;
+            height: 32px;
+            border: 1.5px solid var(--ritual-orange);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: width 0.4s, height 0.4s, border-color 0.4s, background 0.4s;
+        }
+
+        #psychic-eye-focus.active-revelation-mode {
+            width: 140px;
+            height: 140px;
+            border-color: var(--truth-crimson);
+            background: rgba(255, 34, 0, 0.03);
+            box-shadow: 0 0 40px rgba(255, 34, 0, 0.2);
+        }
+
+        #ethereal-aura-glow {
+            position: fixed;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(255, 140, 0, 0.06) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999;
+            transform: translate(-50%, -50%);
+        }
+
+        .gallery-footer {
+            margin-top: 4rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* --- Final Page --- */
+        #prophecy-page {
+            display: none;
+            opacity: 0;
+            transition: opacity 4s ease;
+            text-align: center;
+            max-width: 600px;
+            padding: 4rem 2rem;
+            z-index: 10;
+        }
+
+        .prophecy-title {
+            font-family: var(--font-ritual);
+            font-size: 0.7rem;
+            color: var(--truth-crimson);
+            letter-spacing: 8px;
+            margin-bottom: 3rem;
+        }
+
+        .prophecy-body {
+            font-family: var(--font-ritual);
+            color: var(--intro-gold);
+            line-height: 2.2;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            margin-bottom: 4rem;
+        }
+
+        .prophecy-action {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: transparent;
+            border: 1px solid var(--truth-crimson);
+            color: var(--truth-crimson);
+            font-family: var(--font-ritual);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-decoration: none;
+        }
+
+        .prophecy-action:hover {
+            background: var(--truth-crimson);
+            color: #000;
+            box-shadow: 0 0 20px rgba(255, 34, 0, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="prologue-overlay">
+        <div class="prologue-text" id="intro-msg"></div>
+        <div class="skip-intro" id="skip-btn" onclick="skipToMain()">[ EMBRACE THE VOID ]</div>
+    </div>
+
+    <canvas id="ritual-background-canvas"></canvas>
+    <div id="psychic-eye-focus"></div>
+    <div id="ethereal-aura-glow"></div>
+
+    <div class="gallery-container" id="main-content">
+        <!-- Vessel 1 -->
+        <div class="psychic-vessel" data-cipher="REVEAL">
+            <div class="ritual-header">Vessel Alpha // REVEAL</div>
+            <div class="cognition-viewport">
+                <div class="surface-projection">The Sun still lives, it waits only for time.</div>
+                <div class="subconscious-layer">
+                    <div class="hidden-revelation-text">The Sun is extinguished. Time cannot revive what balance abandoned.</div>
+                </div>
+            </div>
+            <div class="incantation-chamber">
+                <input type="text" class="incantation-input" placeholder="INCANTATION" spellcheck="false" autocomplete="off">
+                <div class="incantation-label">Cipher: REVEAL</div>
+            </div>
+        </div>
+
+        <!-- Vessel 2 -->
+        <div class="psychic-vessel" data-cipher="INVERT">
+            <div class="ritual-header">Vessel Beta // INVERT</div>
+            <div class="cognition-viewport">
+                <div class="surface-projection">The Moon is a parasite, draining what little light remains.</div>
+                <div class="subconscious-layer">
+                    <div class="hidden-revelation-text">The Moon preserves energy, guarding what the Sun lost.</div>
+                </div>
+            </div>
+            <div class="incantation-chamber">
+                <input type="text" class="incantation-input" placeholder="INCANTATION" spellcheck="false" autocomplete="off">
+                <div class="incantation-label">Cipher: INVERT</div>
+            </div>
+        </div>
+
+        <!-- Vessel 3 -->
+        <div class="psychic-vessel" data-cipher="TRANSFER">
+            <div class="ritual-header">Vessel Gamma // TRANSFER</div>
+            <div class="cognition-viewport">
+                <div class="surface-projection">Earth was always smaller, always dependent.</div>
+                <div class="subconscious-layer">
+                    <div class="hidden-revelation-text">Sun, Earth, and Moon were once equal bound by the Triarch.</div>
+                </div>
+            </div>
+            <div class="incantation-chamber">
+                <input type="text" class="incantation-input" placeholder="INCANTATION" spellcheck="false" autocomplete="off">
+                <div class="incantation-label">Cipher: TRANSFER</div>
+            </div>
+        </div>
+
+        <!-- Vessel 4 -->
+        <div class="psychic-vessel" data-cipher="TRUTH">
+            <div class="ritual-header">Vessel Delta // TRUTH</div>
+            <div class="cognition-viewport">
+                <div class="surface-projection">Celestfall was chaos born from rebellion, not balance.</div>
+                <div class="subconscious-layer">
+                    <div class="hidden-revelation-text">Celestfall began when unity shattered, not when chaos rose.</div>
+                </div>
+            </div>
+            <div class="incantation-chamber">
+                <input type="text" class="incantation-input" placeholder="INCANTATION" spellcheck="false" autocomplete="off">
+                <div class="incantation-label">Cipher: TRUTH</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="prophecy-page">
+        <div class="prophecy-title">PROPHECY V : THE AWAKENING</div>
+        <div class="prophecy-body">
+            The seals are dust.<br>
+            The Gallery has served its purpose as a cage.<br><br>
+            You are the last Legilimens to walk these halls.<br>
+            Behind you, the Fallen Sun has finally set.<br>
+            Before you, the Great Darkness begins.<br><br>
+            The truth you sought was never hidden.<br>
+            It was the very air you breathed.<br>
+            Go now, into the path of eternal silence.
+        </div>
+        <button class="prophecy-action" onclick="goToAscend()">Return to the Void</button>
+    </div>
+
+    <div class="gallery-footer" id="main-footer">
+        Focalize the lens within the unlocked subconscious
+    </div>
+
+    <script>
+        const prologueOverlay = document.getElementById('prologue-overlay');
+        const mainContent = document.getElementById('main-content');
+        const introMsg = document.getElementById('intro-msg');
+        const skipBtn = document.getElementById('skip-btn');
+        const prophecyPage = document.getElementById('prophecy-page');
+        const footer = document.getElementById('main-footer');
+
+        const introLines = [
+            "The world ends not with a whimper...<br>but with the arrival at the Fallen Sun.",
+            "We walked until the light froze.<br>Until the very shadows began to starve.",
+            "Do not trust the echoes upon the walls.<br>Do not believe the sights within the void.",
+            "Legilimens...<br>Reach beyond the surface of the lie."
+        ];
+
+        const outroLines = [
+            "The four vessels have been emptied.",
+            "After an eternity of waiting...<br>The ancient walls begin to crack.",
+            "The Sun Door, sealed by the First Kin,<br>is finally pushed open.",
+            "The warmth of the lie is gone.",
+            "Now, there is only you...<br>and the dark path ahead."
+        ];
+
+        function savePuzzle5Progress() {
+            localStorage.setItem("prophecy5_complete", "true");
+        }
+
+        let isIntroActive = true;
+        let skipRequested = false;
+
+        async function playSequence(lines, callback) {
+            skipBtn.style.display = (lines === introLines) ? 'block' : 'none';
+            for (let line of lines) {
+                if (skipRequested) break;
+                introMsg.innerHTML = line;
+                introMsg.classList.add('active');
+                await new Promise(r => setTimeout(r, 4000));
+                introMsg.classList.remove('active');
+                await new Promise(r => setTimeout(r, 2000));
+            }
+            if (callback) callback();
+        }
+
+        function skipToMain() {
+            skipRequested = true;
+            endPrologue();
+        }
+
+        function endPrologue() {
+            isIntroActive = false;
+            prologueOverlay.style.opacity = '0';
+            setTimeout(() => {
+                prologueOverlay.style.visibility = 'hidden';
+                mainContent.classList.add('visible');
+            }, 3000);
+        }
+
+        window.onload = () => {
+            playSequence(introLines, endPrologue);
+        };
+
+        // --- Background Logic ---
+        const backgroundCanvas = document.getElementById('ritual-background-canvas');
+        const ctx = backgroundCanvas.getContext('2d');
+        let canvasW, canvasH, particles = [];
+
+        function setSize() {
+            canvasW = backgroundCanvas.width = window.innerWidth;
+            canvasH = backgroundCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', setSize);
+        setSize();
+
+        class Particle {
+            constructor() { this.init(); }
+            init() {
+                this.x = Math.random() * canvasW;
+                this.y = Math.random() * canvasH;
+                this.vy = Math.random() * 0.12 + 0.02;
+                this.r = Math.random() * 1.5;
+                this.o = Math.random() * (isIntroActive ? 0.6 : 0.3);
+            }
+            draw() {
+                this.y -= this.vy;
+                if (this.y < 0) this.init();
+                const color = isIntroActive ? `220, 230, 255` : `255, 140, 0`;
+                ctx.fillStyle = `rgba(${color}, ${this.o})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        for(let i = 0; i < 90; i++) particles.push(new Particle());
+
+        function loop() {
+            ctx.clearRect(0, 0, canvasW, canvasH);
+            particles.forEach(p => p.draw());
+            requestAnimationFrame(loop);
+        }
+        loop();
+
+        const focus = document.getElementById('psychic-eye-focus');
+        const aura = document.getElementById('ethereal-aura-glow');
+        const vessels = document.querySelectorAll('.psychic-vessel');
+        const unlocked = new Set();
+
+        vessels.forEach(v => {
+            const input = v.querySelector('.incantation-input');
+            const cipher = v.getAttribute('data-cipher');
+
+            input.addEventListener('input', (e) => {
+                const val = e.target.value.toUpperCase();
+                if (val === cipher) {
+                    unlocked.add(v);
+                    v.classList.add('is-unlocked');
+                    input.value = "REVEALED";
+                    focus.classList.add('active-revelation-mode');
+                    setTimeout(() => focus.classList.remove('active-revelation-mode'), 800);
+                    
+                    if (unlocked.size === vessels.length) {
+                        triggerEnding();
+                    }
+                }
+            });
+        });
+
+        function triggerEnding() {
+            // Updated to 4 seconds delay before transition begins
+            setTimeout(async () => {
+                localStorage.setItem("prophecy5_complete", "true");
+
+                mainContent.style.transition = "opacity 3s ease";
+                mainContent.style.opacity = "0";
+                footer.style.opacity = "0";
+                
+                await new Promise(r => setTimeout(r, 3500));
+                
+                isIntroActive = true; 
+                prologueOverlay.style.visibility = 'visible';
+                prologueOverlay.style.opacity = '1';
+                
+                await playSequence(outroLines);
+                
+                prologueOverlay.style.opacity = '0';
+                setTimeout(() => {
+                    prologueOverlay.style.visibility = 'hidden';
+                    mainContent.style.display = 'none';
+                    footer.style.display = 'none';
+                    prophecyPage.style.display = 'block';
+                    setTimeout(() => prophecyPage.style.opacity = '1', 100);
+                }, 3000);
+                
+            }, 4000); // Changed from 2000 to 4000
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            focus.style.left = aura.style.left = `${e.clientX}px`;
+            focus.style.top = aura.style.top = `${e.clientY}px`;
+
+            let overAny = false;
+            vessels.forEach(v => {
+                if (unlocked.has(v)) {
+                    const layer = v.querySelector('.subconscious-layer');
+                    const vp = v.querySelector('.cognition-viewport');
+                    const b = vp.getBoundingClientRect();
+                    const rx = e.clientX - b.left;
+                    const ry = e.clientY - b.top;
+
+                    layer.style.clipPath = `circle(70px at ${rx}px ${ry}px)`;
+                    if (e.clientX > b.left && e.clientX < b.right && e.clientY > b.top && e.clientY < b.bottom) overAny = true;
+                }
+            });
+
+            if (overAny) {
+                focus.classList.add('active-revelation-mode');
+                focus.style.borderColor = 'var(--truth-crimson)';
+            } else {
+                focus.classList.remove('active-revelation-mode');
+                focus.style.borderColor = 'var(--ritual-orange)';
+            }
+        });
+
+        function goToAscend() {
+            document.body.style.transition = "opacity 1.5s ease";
+            document.body.style.opacity = "0";
+            setTimeout(() => {
+                window.location.href = "ascend.html";
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

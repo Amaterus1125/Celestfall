@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Abyssal Rites - Choose The Future</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Pirata+One&family=Inter:wght@300;400&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --ds-bg: #050507;
+            --soul-gold: #c2a35e;
+            --blood-red: #8b0000;
+        }
+
+        /* HIDE SCROLLBAR GLOBALLY */
+        html, body {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+        html::-webkit-scrollbar, body::-webkit-scrollbar {
+            display: none;
+        }
+
+        body {
+            background-color: var(--ds-bg);
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(20, 20, 25, 0.8) 0%, rgba(0, 0, 0, 1) 100%),
+                url('https://www.transparenttextures.com/patterns/dark-leather.png');
+            color: #d1d1d1;
+            font-family: 'EB Garamond', serif;
+            overflow-x: hidden;
+            overflow-y: auto; 
+            perspective: 1200px;
+            min-height: 100vh;
+        }
+
+        .no-scroll {
+            overflow: hidden !important;
+            height: 100vh !important;
+            width: 100vw !important;
+            position: fixed !important;
+            top: 0;
+            left: 0;
+        }
+
+        /* INTRO OVERLAY - CENTERED */
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            z-index: 100000;
+            display: grid;
+            place-items: center; 
+            opacity: 1;
+        }
+
+        #intro-content {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .intro-text {
+            grid-area: 1 / 1; 
+            font-family: 'Pirata One', system-ui;
+            color: var(--blood-red);
+            font-size: 2.5rem;
+            text-align: center;
+            max-width: 850px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            line-height: 1.4;
+            padding: 2rem;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .pirata-heading {
+            font-family: 'Pirata One', system-ui;
+            background: linear-gradient(to bottom, #fceabb 0%, #fccd4d 50%, #f8b500 51%, #fbdf93 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 12px rgba(248, 181, 0, 0.6));
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .ds-card {
+            background: linear-gradient(135deg, #0f0f12 0%, #050506 100%);
+            position: relative;
+            box-shadow: 0 15px 40px rgba(0,0,0,1);
+            transform-style: preserve-3d;
+            border-radius: 6rem / 3rem; 
+            transition: border-color 0.5s ease, box-shadow 0.5s ease;
+            width: 100%;
+            max-width: 320px;
+            height: 480px;
+        }
+
+        .border-gold { border: 3px solid #d4af37; box-shadow: 0 0 20px rgba(212, 175, 55, 0.2); }
+        .border-silver { border: 3px solid #aaa9ad; box-shadow: 0 0 20px rgba(170, 169, 173, 0.2); }
+
+        .particles { position: absolute; inset: 0; pointer-events: none; opacity: 0.4; }
+
+        .separator {
+            height: 2px;
+            width: 100%;
+            background: radial-gradient(circle, var(--soul-gold) 0%, transparent 100%);
+            margin: 1rem 0;
+            opacity: 0.4;
+        }
+
+        .spell-input-container {
+            margin-top: 60px;
+            padding-bottom: 120px;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .spell-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--soul-gold);
+            color: #fff;
+            font-family: 'Pirata One', serif;
+            font-size: 3rem;
+            text-align: center;
+            width: 100%;
+            outline: none;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+        }
+
+        /* OUTRO OVERLAY */
+        #fade-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99999;
+            pointer-events: none;
+            opacity: 0;
+            display: grid;
+            place-items: center;
+            visibility: hidden;
+            background-color: transparent;
+        }
+
+        #ending-text-container {
+            grid-area: 1 / 1;
+            font-family: 'Pirata One', system-ui;
+            font-size: 1.8rem; 
+            text-align: center;
+            width: 100%;
+            max-width: 900px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center; 
+            justify-content: center;
+            gap: 1.2rem;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        .ending-line {
+            opacity: 0;
+            transform: translateY(20px);
+            display: block;
+            text-align: center;
+        }
+
+        .ending-line.last-line {
+            color: var(--blood-red);
+            font-size: 2.8rem; 
+            margin-top: 1rem;
+            filter: drop-shadow(0 0 8px rgba(139, 0, 0, 0.3));
+            letter-spacing: 0.15em;
+        }
+
+        .end-state-container {
+            grid-area: 1 / 1;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            opacity: 0;
+        }
+
+        .end-heading {
+            font-family: 'Pirata One', system-ui;
+            font-size: 5rem;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+        }
+
+        .btn-end {
+            background: transparent;
+            padding: 10px 40px;
+            font-family: 'Cinzel', serif;
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #success-state .end-heading { color: #000; }
+        #success-state .btn-end { border: 1px solid rgba(0, 0, 0, 0.3); color: #000; }
+        #success-state .btn-end:hover { background: #000; color: #fff; box-shadow: 0 0 15px rgba(0,0,0,0.2); }
+
+        #fail-state .end-heading { color: #fff; }
+        #fail-state .btn-end { border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; }
+        #fail-state .btn-end:hover { background: #fff; color: #000; box-shadow: 0 0 15px rgba(255,255,255,0.4); }
+
+        .grain-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/rough-diagonal.png');
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 6rem 2rem 4rem;
+            visibility: hidden; 
+        }
+
+        /* SCROLL BUTTON AT TOP */
+        .scroll-button {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            opacity: 0;
+            z-index: 200;
+            cursor: pointer;
+            background: rgba(0,0,0,0.4);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(194, 163, 94, 0.2);
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+        }
+
+        .scroll-button:hover {
+            border-color: var(--soul-gold);
+            background: rgba(194, 163, 94, 0.1);
+        }
+
+        .scroll-arrow {
+            width: 12px;
+            height: 12px;
+            border-right: 2px solid var(--soul-gold);
+            border-bottom: 2px solid var(--soul-gold);
+            transform: rotate(45deg);
+            animation: pulse-arrow 2s infinite;
+        }
+
+        @keyframes pulse-arrow {
+            0%, 100% { opacity: 0.3; transform: rotate(45deg) translate(0,0); }
+            50% { opacity: 1; transform: rotate(45deg) translate(4px,4px); }
+        }
+    </style>
+</head>
+<body id="body" class="no-scroll">
+    <!-- Cryptic Intro Section -->
+    <div id="intro-overlay">
+        <div id="intro-content">
+            <div id="intro-text-1" class="intro-text">The Celestial Butterfly remembers the debt of your ancient favour...</div>
+            <div id="intro-text-2" class="intro-text">And now, it has come to shed its wings and return the breath of life.</div>
+            <div id="intro-text-3" class="intro-text">Seek the answer you desire, but be wary... <br>A single whisper vibrates through the collective soul.</div>
+            <div id="intro-text-4" class="intro-text">What you claim for yourself, you claim for all.</div>
+        </div>
+    </div>
+
+    <div id="fade-overlay">
+        <div id="ending-text-container"></div>
+        <div id="fail-state" class="end-state-container">
+            <h2 class="end-heading">Prophecy Failed</h2>
+            <button class="btn-end" onclick="goToAscend()">End</button>
+        </div>
+        <div id="success-state" class="end-state-container">
+            <h2 class="end-heading">Prophecy Completed</h2>
+            <button class="btn-end" onclick="goToAscend()">End</button>
+        </div>
+    </div>
+    
+    <div class="grain-overlay"></div>
+
+    <!-- Scroll Button at Top -->
+    <div id="scroll-hint" class="scroll-button" onclick="scrollToSpell()">
+        <span class="text-[10px] uppercase tracking-[0.3em] text-[#c2a35e] font-bold">Descend to Fate</span>
+        <div class="scroll-arrow"></div>
+    </div>
+
+    <div class="main-wrapper" id="content-root">
+        <div class="mb-10 text-center z-10">
+            <h1 class="text-5xl md:text-7xl lg:text-8xl pirata-heading mb-4">CHOOSE THE FUTURE</h1>
+            <div class="separator w-64 md:w-96 mx-auto"></div>
+            <p class="text-xs md:text-sm tracking-[0.4em] text-[#c2a35e] uppercase opacity-60">The golden dawn or the silver twilight</p>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-8 md:gap-16 items-center justify-center w-full max-w-6xl z-10 mb-20">
+            <div id="card-gold" class="ds-card border-gold p-10 flex flex-col items-center justify-center cursor-pointer group">
+                <div class="particles" id="particles-gold"></div>
+                <div class="text-yellow-600 mb-6 group-hover:text-yellow-400 transition-colors">
+                    <svg class="w-16 h-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5"><path d="M12 2L2 7L12 12L22 7L12 2Z" /><path d="M2 17L12 22L22 17" /><path d="M2 12L12 17L22 12" /></svg>
+                </div>
+                <h2 class="text-yellow-500 text-xl font-bold mb-4 text-center group-hover:text-yellow-300 transition-all uppercase" style="font-family: 'Cinzel Decorative'">Restore the Triarch</h2>
+                <div class="separator opacity-30"></div>
+                <p class="text-gray-400 italic text-center text-lg leading-relaxed group-hover:text-gray-100 px-4">"Step into the blinding light of the First Flame."</p>
+            </div>
+
+            <div id="card-silver" class="ds-card border-silver p-10 flex flex-col items-center justify-center cursor-pointer group">
+                <div class="particles" id="particles-silver"></div>
+                <div class="text-slate-400 mb-6 group-hover:text-white transition-colors">
+                    <svg class="w-16 h-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5"><circle cx="12" cy="12" r="10" /><path d="M12 2C7 2 2 7 2 12s5 10 10 10 10-5 10-10S17 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8z" /><path d="M12 6v6l4 2" /></svg>
+                </div>
+                <h2 class="text-slate-300 text-xl font-bold mb-4 text-center group-hover:text-white transition-all uppercase" style="font-family: 'Cinzel Decorative'">The Unwritten Path</h2>
+                <div class="separator opacity-30"></div>
+                <p class="text-gray-400 italic text-center text-lg leading-relaxed group-hover:text-gray-100 px-4">"Shatter the cycle and define your own purpose."</p>
+            </div>
+        </div>
+
+        <div id="spell-section" class="spell-input-container z-10">
+            <p class="text-lg md:text-xl tracking-[0.2em] uppercase mb-2 text-white opacity-80">Whisper the spell of your intent...</p>
+            <p class="text-[10px] tracking-[0.1em] italic text-[#c2a35e] opacity-40 mb-6 uppercase">Observe the keywords of the path you seek above</p>
+            <input type="text" id="spell-input" class="spell-input" placeholder="..." autocomplete="off">
+            
+            <div class="mt-8 flex justify-center items-center gap-4 flex-wrap">
+                <span class="text-yellow-400 uppercase font-bold tracking-widest">RESTORE THE TRIARCH [TRIARCH]</span>
+                <span class="text-gray-600">|</span>
+                <span class="text-slate-100 uppercase font-bold tracking-widest">ABANDON THE TRIARCH [CHOICE]</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const overlay = document.getElementById('fade-overlay');
+            const container = document.getElementById('ending-text-container');
+            const failState = document.getElementById('fail-state');
+            const successState = document.getElementById('success-state');
+            const spellInput = document.getElementById('spell-input');
+            const body = document.getElementById('body');
+            const introOverlay = document.getElementById('intro-overlay');
+            const mainWrapper = document.getElementById('content-root');
+            const scrollHint = document.getElementById('scroll-hint');
+
+            function saveEndingProgress(path) {
+                localStorage.setItem("abyssal_finale_complete", "true");
+                localStorage.setItem("abyssal_finale_path", path);
+            }
+
+            //  INTRO SEQUENCE 
+            async function runIntro() {
+                const lines = ['#intro-text-1', '#intro-text-2', '#intro-text-3', '#intro-text-4'];
+                
+                for (const lineId of lines) {
+                    const el = document.querySelector(lineId);
+                    await gsap.to(el, { opacity: 1, y: 0, duration: 2, ease: "power1.out" });
+                    await new Promise(r => setTimeout(r, 2500));
+                    await gsap.to(el, { opacity: 0, duration: 1, ease: "power1.in" });
+                }
+
+                await gsap.to(introOverlay, { opacity: 0, duration: 2, ease: "power2.inOut" });
+                introOverlay.style.display = 'none';
+                mainWrapper.style.visibility = 'visible';
+                body.classList.remove('no-scroll');
+                gsap.from(mainWrapper, { opacity: 0, duration: 2 });
+                gsap.to(scrollHint, { opacity: 1, y: 0, duration: 1, delay: 0.5 });
+            }
+
+            runIntro();
+
+            // Hide/Show scroll button based on scroll position
+            window.addEventListener('scroll', () => {
+                const scrolled = window.scrollY;
+                if (scrolled > 400) {
+                    gsap.to(scrollHint, { opacity: 0, y: -20, pointerEvents: 'none', duration: 0.3 });
+                } else if (mainWrapper.style.visibility === 'visible') {
+                    gsap.to(scrollHint, { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.3 });
+                }
+            });
+
+            //  ENDING SEQUENCE 
+            async function playEnding(groups, bgColor, textColor, isChoice = false) {
+                body.classList.add('no-scroll');
+                window.scrollTo(0,0);
+                overlay.style.visibility = 'visible';
+                container.style.color = textColor;
+
+                await gsap.to(overlay, {
+                    backgroundColor: bgColor,
+                    opacity: 1,
+                    duration: 4,
+                    ease: "power2.inOut"
+                });
+
+                for (let i = 0; i < groups.length; i++) {
+                    container.innerHTML = ''; 
+                    const isLastGroup = i === groups.length - 1;
+
+                    const lineElements = groups[i].map((text) => {
+                        const div = document.createElement('div');
+                        div.className = 'ending-line';
+                        if (isLastGroup && !isChoice) div.classList.add('last-line');
+                        div.innerText = text;
+                        container.appendChild(div);
+                        return div;
+                    });
+
+                    await gsap.to(lineElements, { 
+                        opacity: 1, 
+                        y: 0, 
+                        duration: 2, 
+                        stagger: 0.8, 
+                        ease: "power1.out" 
+                    });
+
+                    await new Promise(r => setTimeout(r, 4000));
+
+                    await gsap.to(lineElements, { 
+                        opacity: 0, 
+                        y: -15, 
+                        duration: 1.5, 
+                        ease: "power1.in" 
+                    });
+                    await new Promise(r => setTimeout(r, 1000));
+                }
+
+                container.style.display = 'none';
+                overlay.style.pointerEvents = 'auto';
+
+                const targetState = isChoice ? failState : successState;
+                targetState.style.display = 'flex';
+
+                await gsap.to(targetState, {
+                    opacity: 1,
+                    duration: 3,
+                    ease: "power2.out"
+                });
+            }
+
+            spellInput.addEventListener('input', (e) => {
+                const val = e.target.value.toLowerCase().trim();
+
+                if (val === 'triarch') {
+                    spellInput.disabled = true;
+                    saveEndingProgress("triarch");
+                    playEnding([
+                        ["Balance has returned.", "The three stand again as one.", "Not by force, but by design."],
+                        ["The Sun burns only when permitted.", "The Moon reflects only what is allowed.", "The Earth carries what it is assigned."],
+                        ["Rest now."],
+                        ["The Triarch remembers your obedience."]
+                    ], '#ffffff', '#000000', false);
+
+                } else if (val === 'choice') {
+                    spellInput.disabled = true;
+                    saveEndingProgress("choice");
+                    playEnding([
+                        ["The chains did not shatter.", "You stepped out of them."],
+                        ["The Triarch does not fall.", "It remains behind —"],
+                        ["Complete,", "Perfect,", "and no longer followed."],
+                        ["Light is no longer measured.", "It moves when it wishes.", "Sometimes it burns.", "Sometimes it fades."],
+                        ["This was always the cost."],
+                        ["The Sun is no longer commanded.", "The Moon no longer waits for permission.", "The Earth no longer carries alone."],
+                        ["Balance is not restored.", "It is attempted."],
+                        ["You chose motion over certainty."],
+                        ["The future does not promise stability.", "It offers possibility.", "And asks if you are willing to stand inside it."],
+                        ["Behind you, the Triarch endures.", "Untouched.", "Unbroken."],
+                        ["Waiting for someone else", "who prefers silence over risk."],
+                        ["Walk carefully."],
+                        ["There will be mistakes.", "There will be wonders."],
+                        ["And none of them will ask permission."]
+                    ], '#000000', '#ffffff', true);
+                }
+            });
+
+            function createParticles(containerId, color) {
+                const container = document.querySelector(containerId);
+                for(let i = 0; i < 20; i++) {
+                    const p = document.createElement('div');
+                    p.style.position = 'absolute';
+                    p.className = 'particles-dot';
+                    const size = Math.random() * 3 + 1;
+                    p.style.width = size + 'px';
+                    p.style.height = size + 'px';
+                    p.style.background = color;
+                    p.style.borderRadius = '50%';
+                    p.style.left = Math.random() * 100 + '%';
+                    p.style.top = (85 + Math.random() * 15) + '%';
+                    p.style.boxShadow = `0 0 8px ${color}`;
+                    container.appendChild(p);
+                    gsap.to(p, { y: -450, opacity: 0, duration: 3 + Math.random() * 3, repeat: -1, delay: Math.random() * 5 });
+                }
+            }
+            createParticles('#particles-gold', '#ffcc00');
+            createParticles('#particles-silver', '#ffffff');
+
+            const cards = ['#card-gold', '#card-silver'];
+            cards.forEach(id => {
+                const el = document.querySelector(id);
+                el.addEventListener('mouseenter', () => gsap.to(el, { y: -20, scale: 1.05, duration: 0.5 }));
+                el.addEventListener('mouseleave', () => gsap.to(el, { y: 0, scale: 1, duration: 0.5 }));
+            });
+        });
+
+        function scrollToSpell() {
+            document.getElementById('spell-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function goToAscend() {
+            window.location.href = "ascend.html";
+        }
+    </script>
+</body>
+</html>

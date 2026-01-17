@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great Inversion - Celestfall</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap');
+
+        :root {
+            --neon-pink: #ff3399;
+            --neon-glow: rgba(255, 51, 153, 0.7);
+            --void-black: #050008;
+            --card-bg: rgba(15, 0, 25, 0.95);
+        }
+
+        body {
+            background-color: #000;
+            cursor: crosshair;
+            overflow: hidden;
+            font-family: 'Space Mono', monospace;
+            height: 100vh;
+            width: 100vw;
+            color: var(--neon-pink);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Cinematic Movie Intro Styles */
+        #movie-intro {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 20000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .letterbox {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 12vh;
+            background: #000;
+            z-index: 20001;
+            transition: all 2s ease;
+            pointer-events: none;
+        }
+        .top-bar { top: 0; }
+        .bottom-bar { bottom: 0; }
+
+        .intro-text-stage {
+            position: absolute;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            width: 80%;
+        }
+
+        .cinematic-title {
+            font-family: 'Cinzel Decorative', serif;
+            letter-spacing: 1.5rem;
+            text-transform: uppercase;
+            color: #fff;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));
+        }
+
+        /* Terminal Style */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--void-black);
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            opacity: 0;
+        }
+
+        .terminal-container {
+            width: 100%;
+            max-width: 800px;
+            min-height: 400px;
+            border-left: 2px solid var(--neon-pink);
+            padding-left: 2rem;
+            position: relative;
+        }
+
+        .terminal-cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background: var(--neon-pink);
+            animation: blink 1s infinite;
+            vertical-align: middle;
+            margin-left: 5px;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Main Viewport */
+        #viewport {
+            perspective: 2000px;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            filter: blur(10px);
+        }
+
+        #world {
+            transform-style: preserve-3d;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transform: rotateX(180deg);
+        }
+
+        .vignette {
+            background: radial-gradient(circle, transparent 30%, rgba(0,0,0,0.95) 150%);
+            z-index: 100;
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+        }
+
+        .neon-text {
+            color: #ff66b2;
+            text-shadow: 0 0 15px var(--neon-glow), 0 0 30px rgba(255, 51, 153, 0.2);
+            font-family: 'Cinzel Decorative', serif;
+        }
+
+        .magic-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 51, 153, 0.2);
+            border-radius: 20px;
+            width: clamp(150px, 18vw, 200px);
+            height: clamp(220px, 26vw, 280px);
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2rem 1rem;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+            transform-style: preserve-3d;
+        }
+
+        .magic-card:hover {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 50px var(--neon-glow);
+            transform: translateZ(100px) scale(1.05);
+        }
+
+        /* Spell UI */
+        #spell-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 500;
+            transition: opacity 0.8s ease;
+        }
+
+        #spell-area {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 600px;
+            max-width: 90vw;
+            padding: 60px;
+            background: #0a000f;
+            border: 1px solid var(--neon-pink);
+            opacity: 0;
+            pointer-events: none;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 0 150px rgba(255, 51, 153, 0.15);
+            transition: all 0.5s cubic-bezier(0.17, 0.84, 0.44, 1);
+        }
+
+        #spell-area.visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: all;
+        }
+
+        .spell-input {
+            background: transparent;
+            border-bottom: 2px solid var(--neon-pink);
+            color: #fff;
+            font-family: 'Space Mono', monospace;
+            text-align: center;
+            width: 100%;
+            outline: none;
+            padding: 10px;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            font-size: 2.5rem;
+            margin: 40px 0;
+        }
+
+        .cryptic-label {
+            font-size: 0.65rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: #ff99cc;
+            opacity: 0.6;
+        }
+
+        #cursor-glow {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 51, 153, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            position: fixed;
+            z-index: 1;
+            transform: translate(-50%, -50%);
+        }
+
+        #outro-overlay {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 20003;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: auto;
+        }
+
+        /* Grain Effect */
+        .grain {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/60-lines.png');
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 30000;
+        }
+
+        .void-btn {
+            display: inline-block;
+            padding: 1rem 3rem;
+            border: 1px solid var(--neon-pink);
+            background: transparent;
+            color: var(--neon-pink);
+            text-decoration: none;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            font-size: 0.875rem;
+            font-weight: bold;
+            transition: all 0.5s ease;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 51, 153, 0.3);
+                pointer-events: auto;
+
+        }
+
+        .void-btn:hover {
+            box-shadow: 0 0 30px var(--neon-glow), 0 0 60px rgba(255, 51, 153, 0.4);
+            background: rgba(255, 51, 153, 0.1);
+            text-shadow: 0 0 10px #fff;
+            color: #fff;
+                pointer-events: auto;
+
+        }
+    </style>
+</head>
+<body>
+
+
+
+
+
+
+    <!-- Widescreen Grain & Vignette -->
+    <div class="grain"></div>
+    <div class="vignette"></div>
+
+    <!-- Movie Intro Stage -->
+    <div id="movie-intro">
+        <div class="letterbox top-bar"></div>
+        <div class="letterbox bottom-bar"></div>
+
+        <div id="stage-1" class="intro-text-stage">
+            <h2 class="cinematic-title text-xl">440 Years Post-Celestfall</h2>
+        </div>
+        <div id="stage-2" class="intro-text-stage">
+            <h2 class="cinematic-title text-xl">12 Years After The Butterfly Merging</h2>
+        </div>
+        <div id="stage-3" class="intro-text-stage">
+            <h2 class="cinematic-title text-3xl">Gravity has Failed</h2>
+        </div>
+        <div id="stage-4" class="intro-text-stage">
+            <h1 class="cinematic-title text-6xl text-pink-500">THE INVERSION</h1>
+        </div>
+    </div>
+
+    <!-- Terminal/Intro Overlay -->
+    <div id="intro-overlay">
+        <div class="terminal-container">
+            <div id="terminal-content" class="text-sm md:text-base leading-relaxed tracking-widest uppercase"></div>
+            <span class="terminal-cursor"></span>
+        </div>
+        <button id="start-btn" class="mt-12 px-8 py-3 border border-[#ff3399] hover:bg-[#ff3399] hover:text-black transition-all duration-500 opacity-0 tracking-[5px] uppercase text-xs font-bold">
+            Stabilize Reality
+        </button>
+    </div>
+
+    <!-- Movie-like Outro -->
+    <div id="outro-overlay">
+        <div class="letterbox top-bar"></div>
+        <div class="letterbox bottom-bar"></div>
+        
+        <div id="outro-stage-1" class="intro-text-stage" style="opacity: 0;">
+            <h2 class="cinematic-title text-2xl">Gravity Restored</h2>
+        </div>
+        <div id="outro-stage-2" class="intro-text-stage" style="opacity: 0;">
+            <h2 class="cinematic-title text-2xl">But the Sun remains dark.</h2>
+        </div>
+        <div id="outro-stage-3" class="intro-text-stage" style="opacity: 0;">
+            <h2 class="cinematic-title text-xl text-pink-400">The Solar Core is still stuck</h2>
+            <h2 class="cinematic-title text-3xl mt-2">Upside Down</h2>
+        </div>
+        <div id="outro-stage-4" class="intro-text-stage" style="opacity: 0;">
+            <p class="cryptic-label mb-2 text-white">Prophecy 3: Completed</p>
+            <h1 class="neon-text text-5xl mb-6 tracking-[20px]">ETERNAL NIGHT</h1>
+            <p class="cryptic-label mb-12">The world is right-side up. The light is gone.</p>
+            <button id="return-btn"  class="void-btn">
+                Return to Void
+            </button>
+        </div>
+    </div>
+
+    <div id="cursor-glow"></div>
+    <div id="spell-overlay"></div>
+    <div id="spell-flash" class="fixed inset-0 bg-white opacity-0 pointer-events-none z-[5000]"></div>
+
+    <div id="spell-area">
+        <div class="cryptic-label mb-4" id="spell-header">Alignment Invocation</div>
+        <input type="text" id="main-spell-input" class="spell-input" placeholder="···" spellcheck="false" autocomplete="off">
+        <p class="text-sm italic opacity-70" id="ritual-hint"></p>
+    </div>
+
+    <div id="viewport">
+        <div id="world">
+            <header class="text-center mb-16 pointer-events-none z-10">
+                <div class="cryptic-label mb-4">Core Mechanism </div>
+                <h1 id="hero-title" class="text-4xl md:text-6xl font-bold mb-4 neon-text tracking-[25px]">
+                    SEAL ACTIVE
+                </h1>
+                <p id="hero-subtitle" class="cryptic-label max-w-lg mx-auto leading-relaxed">
+                    Gravity is a construct. The world is inverted.
+                </p>
+            </header>
+
+            <div id="cards-grid" class="flex flex-wrap gap-12 justify-center items-center z-10">
+                <div id="sun-card" class="magic-card">
+                    <span class="cryptic-label">01 SOL</span>
+                    <svg class="w-12 h-12 stroke-[#ff99cc]" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 5.66 1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                    <h2 class="neon-text tracking-[8px]">SUN</h2>
+                </div>
+
+                <div id="moon-card" class="magic-card">
+                    <span class="cryptic-label">02 LUN</span>
+                    <svg class="w-12 h-12 stroke-[#ff99cc]" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    <h2 class="neon-text tracking-[8px]">MOON</h2>
+                </div>
+
+                <div id="earth-card" class="magic-card">
+                    <span class="cryptic-label">03 LOCK</span>
+                    <svg class="w-12 h-12 stroke-[#ff99cc]" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 0 1 9-9"/></svg>
+                    <h2 class="neon-text tracking-[8px]">EARTH</h2>
+                </div>
+            </div>
+
+            <div class="fixed bottom-10 left-10 cryptic-label opacity-40 hidden lg:block">
+                Celestial Inversion: detected<br>
+                Core Seal: engaged<br>
+                Status: unstable
+            </div>
+
+            <div class="fixed bottom-10 right-10 neon-text text-[10px] tracking-[5px]">
+                PHASE: <span id="step-num">PRIMED</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const terminal = document.getElementById('terminal-content');
+        const startBtn = document.getElementById('start-btn');
+        const introOverlay = document.getElementById('intro-overlay');
+        const movieIntro = document.getElementById('movie-intro');
+        const viewport = document.getElementById('viewport');
+        const spellInput = document.getElementById('main-spell-input');
+        const spellArea = document.getElementById('spell-area');
+        const spellOverlay = document.getElementById('spell-overlay');
+        const spellFlash = document.getElementById('spell-flash');
+        const stepNum = document.getElementById('step-num');
+
+
+
+       //PROGRESSION SAVE — PROPHECY 3
+function savePuzzle3Progress() {
+    localStorage.setItem("prophecy3_complete", "true");
+}
+
+
+
+
+
+        const introLines = [
+            "> [SYSTEM_BOOT_LOG: 04.40.24]",
+            "> CRITICAL STATE DETECTED.",
+            "> SUN, MOON, and EARTH have inverted into CHAOS.",
+            "> LOG: The timeline has fractured beyond repair.",
+            "> Gravitational anchors: [DISCONNECTED]",
+            "> Celestial bodies: [REVERSED]",
+            "> KEEPER IDENTIFIED: Protocol 'THE GREAT INVERSION'.",
+            "> TASK: Stabilize the core before the collapse.",
+            "> WARNING: Reality is currently upside down.",
+            "> AUTHORIZATION REQUIRED: Initiate Seal Recovery?"
+        ];
+
+        async function playMovieIntro() {
+            const tl = gsap.timeline();
+            tl.to("#stage-1", { opacity: 1, duration: 2, ease: "power2.inOut" })
+              .to("#stage-1", { opacity: 0, duration: 1.5, delay: 1 })
+              .to("#stage-2", { opacity: 1, duration: 2 })
+              .to("#stage-2", { opacity: 0, duration: 1.5, delay: 1 })
+              .to("#stage-3", { opacity: 1, duration: 2 })
+              .to("#stage-3", { opacity: 0, duration: 1.5, delay: 1 })
+              .to("#stage-4", { opacity: 1, duration: 3, scale: 1.1 })
+              .to("#stage-4", { opacity: 0, duration: 2, delay: 1 })
+              .to(movieIntro, { opacity: 0, duration: 2, onComplete: () => {
+                  movieIntro.style.display = 'none';
+                  introOverlay.style.display = 'flex';
+                  gsap.to(introOverlay, { opacity: 1, duration: 1 });
+                  typeIntro();
+              }});
+        }
+
+        async function typeIntro() {
+            for (const line of introLines) {
+                const p = document.createElement('p');
+                p.className = 'mb-2 opacity-0 font-mono';
+                terminal.appendChild(p);
+                for (let i = 0; i < line.length; i++) {
+                    p.textContent += line[i];
+                    p.style.opacity = 1;
+                    await new Promise(r => setTimeout(r, 30));
+                }
+                await new Promise(r => setTimeout(r, 200));
+            }
+            gsap.to(startBtn, { opacity: 1, y: -10, duration: 1 });
+        }
+
+        startBtn.addEventListener('click', () => {
+            gsap.to(introOverlay, { opacity: 0, duration: 2, ease: "power4.inOut", onComplete: () => {
+                introOverlay.style.display = 'none';
+                gsap.to(viewport, { opacity: 1, filter: 'blur(0px)', duration: 3 });
+            }});
+        });
+
+        let ritualStep = 0;
+        const targets = ["NUS", "NOOM", "HTRAE"];
+        const hints = [
+            "Invert the Fallen Sun: 'NUS'",
+            "Reflect the Twisted Moon: 'NOOM'",
+            "Unlock the Chaos Earth: 'HTRAE'"
+        ];
+
+        window.addEventListener('mousemove', (e) => {
+            gsap.to('#cursor-glow', { x: e.clientX, y: e.clientY, duration: 0.8 });
+        });
+
+        document.querySelectorAll('.magic-card').forEach((card, idx) => {
+            card.addEventListener('click', () => {
+                if (idx !== ritualStep) {
+                    gsap.fromTo(card, { x: -5 }, { x: 5, duration: 0.05, repeat: 5, yoyo: true });
+                    return;
+                }
+                spellInput.value = "";
+                document.getElementById('ritual-hint').textContent = hints[ritualStep];
+                spellOverlay.style.opacity = 1;
+                spellOverlay.style.pointerEvents = "all";
+                spellArea.classList.add('visible');
+                setTimeout(() => spellInput.focus(), 100);
+            });
+        });
+
+        spellInput.addEventListener('input', (e) => {
+            if (e.target.value.toUpperCase() === targets[ritualStep]) {
+                const currentCard = document.querySelectorAll('.magic-card')[ritualStep];
+                spellArea.classList.remove('visible');
+                spellOverlay.style.opacity = 0;
+                spellOverlay.style.pointerEvents = "none";
+                gsap.to(spellFlash, { opacity: 1, duration: 0.1, onComplete: () => {
+                    gsap.to(spellFlash, { opacity: 0, duration: 1.5 });
+                    currentCard.style.visibility = "hidden";
+                    ritualStep++;
+                    updateWorld();
+                }});
+            }
+        });
+
+        function updateWorld() {
+            if (ritualStep === 1) {
+                stepNum.textContent = "SOL RECLAIMED";
+                document.getElementById('hero-title').textContent = "SEAL FRACTURED";
+            } else if (ritualStep === 2) {
+                stepNum.textContent = "LUN RECLAIMED";
+                document.getElementById('hero-title').textContent = "VOID BREAKING";
+            } else if (ritualStep === 3) {
+
+                savePuzzle3Progress(); // 🔒 SAVE PROGRESSION HERE
+
+                stepNum.textContent = "STABILIZED";
+                document.getElementById('hero-title').textContent = "EQUILIBRIUM";
+                document.getElementById('hero-subtitle').textContent = "The Inversion has ended. Reality is anchored.";
+                
+                gsap.to('#world', { rotateX: 0, duration: 6, ease: "expo.inOut" });
+                gsap.to('body', { backgroundColor: "#000000", duration: 6 });
+                
+                setTimeout(() => {
+                    const outro = document.getElementById('outro-overlay');
+                    outro.style.display = 'flex';
+                    const tl = gsap.timeline();
+                    tl.to(outro, { opacity: 1, duration: 2 })
+                      .to("#outro-stage-1", { opacity: 1, duration: 2, ease: "power2.inOut" })
+                      .to("#outro-stage-1", { opacity: 0, duration: 1.5, delay: 1.5 })
+                      .to("#outro-stage-2", { opacity: 1, duration: 2 })
+                      .to("#outro-stage-2", { opacity: 0, duration: 1.5, delay: 1.5 })
+                      .to("#outro-stage-3", { opacity: 1, duration: 2 })
+                      .to("#outro-stage-3", { opacity: 0, duration: 1.5, delay: 1.5 })
+                      .to("#outro-stage-4", { opacity: 1, duration: 3 });
+                }, 7000);
+            }
+        }
+
+
+document.addEventListener("click", (e) => {
+    if (e.target.id === "return-btn") {
+        // optional cinematic fade
+        gsap.to("body", {
+            opacity: 0,
+            duration: 1,
+            onComplete: () => {
+                window.location.href = "ascend.html";
+            }
+        });
+    }
+});
+
+
+
+
+        window.onload = playMovieIntro;
+    </script>
+</body>
+</html>

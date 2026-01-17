@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lore Book: Unbound Choice Ending</title>
+  
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Pirata+One&family=Inter:wght@300;400&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --choice-gold: #D4AF37;
+            --ethereal-blue: #708090;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'EB Garamond', serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .font-cinzel-dec { font-family: 'Cinzel Decorative', cursive; }
+        .font-pirata { font-family: 'Pirata One', system-ui; }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+
+        /* Book texture overlay */
+        .paper-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.1;
+            background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            z-index: 100;
+        }
+
+        /* Buttons */
+        .view-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            border: 1px solid white;
+            z-index: 10;
+        }
+
+        .view-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            transform: scaleY(0);
+            transform-origin: bottom;
+            transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: -1;
+        }
+
+        .view-btn:hover {
+            color: black;
+        }
+
+        .view-btn:hover::after {
+            transform: scaleY(1);
+        }
+
+        /* Final Thanks Button */
+        .thanks-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            border: 1px solid var(--choice-gold);
+            color: var(--choice-gold);
+        }
+
+        .thanks-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--choice-gold);
+            transform: scaleY(0);
+            transform-origin: bottom;
+            transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: -1;
+        }
+
+        .thanks-btn:hover {
+            color: black;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .thanks-btn:hover::after {
+            transform: scaleY(1);
+        }
+
+        /* Decorative borders */
+        .book-border {
+            position: fixed;
+            inset: 2rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Content Sections */
+        .lore-section {
+            opacity: 0;
+            transform: translateY(30px);
+            margin-bottom: 8rem;
+        }
+
+        .dropcap::first-letter {
+            font-family: 'Pirata One', cursive;
+            float: left;
+            font-size: 4rem;
+            line-height: 0.8;
+            padding-right: 0.5rem;
+            color: var(--choice-gold);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #222;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #444;
+        }
+
+        #bookContent {
+            display: none;
+        }
+
+        .highlight-text {
+            color: var(--choice-gold);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    
+    <div class="paper-overlay"></div>
+    <div class="book-border opacity-0" id="mainBorder"></div>
+
+    <!-- Intro Landing Page -->
+    <div id="introPage" class="flex flex-col items-center justify-center min-h-screen">
+        <main class="text-center px-4 max-w-4xl relative z-20">
+            <div class="mb-2">
+                <h2 id="loreBookText" class="font-cinzel text-lg tracking-[0.5em] uppercase mb-8 opacity-0 text-[#D4AF37]">
+                    Lore Book
+                </h2>
+            </div>
+
+            <h1 id="mainTitle" class="font-cinzel-dec text-5xl md:text-8xl lg:text-9xl mb-4 leading-none select-none opacity-0">
+                UNBOUND
+            </h1>
+            
+            <h1 id="subTitle" class="font-pirata text-4xl md:text-6xl lg:text-7xl mb-12 tracking-widest select-none opacity-0">
+                <span class="highlight-text">CHOICE</span> ENDING
+            </h1>
+
+            <div class="mt-12 opacity-0" id="actionArea">
+                <button id="viewBookBtn" class="view-btn font-cinzel text-xs tracking-[0.3em] uppercase py-4 px-10">
+                    View Chronicle
+                </button>
+                <p class="font-inter font-light text-[10px] uppercase tracking-[0.2em] mt-12 opacity-40">
+                    MCMXCIV — Chronicle of the Drift
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scrollable Book Content -->
+    <div id="bookContent" class="py-32 px-6 md:px-24 max-w-3xl mx-auto relative z-20">
+        <header class="text-center mb-32">
+            <h3 class="font-cinzel text-[#D4AF37] tracking-[0.4em] uppercase text-sm mb-4">The Chronicle of Motion</h3>
+            <div class="h-px w-24 bg-white/20 mx-auto"></div>
+        </header>
+
+        <!-- Section 1 -->
+        <section class="lore-section">
+            <h2 class="font-pirata text-4xl mb-6 uppercase tracking-wider">I. The Severed Accord</h2>
+            <p class="text-xl leading-relaxed text-justify dropcap">
+                When the Triarch was not restored, the branches did not scream. They simply loosened. The ancient tension that once held Sun, Moon, and Earth apart softened into motion. The three bodies began to draw closer—not in violence, not in collapse, but in cautious approach. The old law that forbade proximity dissolved, replaced by a fragile understanding: closeness was now possible, but collision was not inevitable.
+            </p>
+        </section>
+
+        <!-- Section 2 -->
+        <section class="lore-section">
+            <h2 class="font-pirata text-4xl mb-6 uppercase tracking-wider">II. The Nearing of Equals</h2>
+            <p class="text-xl leading-relaxed text-justify">
+                Sun, Moon, and Earth are no longer bound by enforced distance, yet they do not rush toward union. Each feels the gravity of the others and adjusts. Their closeness brings warmth and shadow in unfamiliar patterns. Seasons slip. Tides hesitate. Life adapts unevenly. Some forms flourish where certainty once ruled. Others vanish, unable to survive a sky that no longer repeats itself.
+            </p>
+        </section>
+
+        <!-- Section 3 -->
+        <section class="lore-section">
+            <h2 class="font-pirata text-4xl mb-6 uppercase tracking-wider text-[#D4AF37]">III. The Role of the One Who Chose</h2>
+            <p class="text-xl leading-relaxed text-justify italic">
+                You are named differently here, not Intercessor, not Bearer, but Chooser. You did not repair what was broken, nor did you preserve what was failing. You accepted that stability had become indistinguishable from confinement. Your action did not destroy the Triarch; it released the world from its authority. In doing so, you accepted responsibility for outcomes no system could predict.
+            </p>
+        </section>
+
+        <!-- Section 4 -->
+        <section class="lore-section">
+            <h2 class="font-pirata text-4xl mb-6 uppercase tracking-wider">IV. Chaos Reclaimed</h2>
+            <p class="text-xl leading-relaxed text-justify">
+                Chaos no longer arrives as rupture. It exists as condition. It creates and erodes without preference. Paths form, collapse, and reform. Progress is uneven. Loss is real. So is possibility. Where the Triarch once ensured that nothing unexpected could occur, the world now permits surprise. This freedom is not kind, but it is honest.
+            </p>
+        </section>
+
+        <!-- Section 5 -->
+        <section class="lore-section">
+            <h2 class="font-pirata text-4xl mb-6 uppercase tracking-wider">V. The Living Sky</h2>
+            <p class="text-xl leading-relaxed text-justify">
+                As the celestial bodies drift nearer, life changes its questions. Survival is no longer guaranteed by design. Meaning is no longer inherited. Communities rise and fall based on choice, not alignment. The Sun burns more fiercely at times, weaker at others. The Moon reflects unfamiliar light. The Earth carries more than it was once allowed, and sometimes it breaks but it also heals.
+            </p>
+        </section>
+
+        <!-- Section 6 -->
+        <section class="lore-section">
+            <h2 class="font-pirata text-4xl mb-6 uppercase tracking-wider">VI. The Waiting Triarch</h2>
+            <p class="text-xl leading-relaxed text-justify">
+                The Triarch does not vanish. It recedes. Its branches withdraw beyond perception, intact and patient. It does not condemn this era, nor does it bless it. It waits, as it always has, for a world that tires of uncertainty. Somewhere beyond the drifting heavens, it remains whole, prepared to bind again when someone asks for stillness over motion.
+            </p>
+        </section>
+
+        <!-- Section 7 -->
+        <section class="lore-section pb-20">
+            <h2 class="font-pirata text-4xl mb-6 uppercase tracking-wider text-[#D4AF37]">VII. What Comes Next</h2>
+            <p class="text-xl leading-relaxed text-justify dropcap">
+                The future is no longer a corridor. It is an expanse. Sun, Moon, and Earth will continue their approach, guided by restraint learned rather than imposed. They will never collide not because a law forbids it, but because balance is now a choice renewed each moment. You have given the world freedom, and with it, risk. What follows will not be perfect. But it will be alive.
+            </p>
+            <div class="mt-24 text-center">
+                <p class="font-cinzel text-xs tracking-[0.5em] text-[#D4AF37] opacity-80 mb-12 italic">
+                    FREEDOM DOES NOT PROMISE SAFETY , ONLY POSSIBILITY
+                </p>
+                
+                <!-- Final Thanks Button -->
+                <div class="mt-16">
+                    <button class="thanks-btn font-cinzel text-xs tracking-[0.3em] uppercase py-5 px-12 z-20"   onclick="gsap.to('body', { opacity: 0, duration: 1.5, ease: 'power2.inOut', onComplete: () => window.location.href='index.html' })" >
+                        Thanks for playing
+                    </button>
+                </div>
+
+                <div class="h-px w-32 bg-white/10 mx-auto mt-24"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        window.onload = () => {
+            const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+            // Landing Intro
+            tl.to("#mainBorder", { opacity: 1, duration: 2 })
+              .to("#loreBookText", { opacity: 1, y: -10, duration: 1.2 }, "-=1")
+              .to("#mainTitle", { opacity: 1, y: 0, duration: 1.5, startAt: { y: 40 } }, "-=0.8")
+              .to("#subTitle", { opacity: 1, y: 0, duration: 1.5, startAt: { y: 30 } }, "-=1.2")
+              .to("#actionArea", { opacity: 1, y: 0, duration: 1, startAt: { y: 20 } }, "-=0.5");
+
+            // Button Click Transition
+            document.getElementById('viewBookBtn').addEventListener('click', () => {
+                const exitTl = gsap.timeline();
+
+                exitTl.to("#introPage", {
+                    opacity: 0,
+                    scale: 1.05,
+                    duration: 1.5,
+                    ease: "power4.inOut",
+                    onComplete: () => {
+                        document.getElementById('introPage').style.display = 'none';
+                        document.getElementById('bookContent').style.display = 'block';
+                        window.scrollTo(0, 0);
+                        document.body.style.overflowY = 'auto';
+                        
+                        // Reveal Content Sections
+                        gsap.utils.toArray(".lore-section").forEach((section, i) => {
+                            gsap.to(section, {
+                                opacity: 1,
+                                y: 0,
+                                duration: 1.5,
+                                ease: "power2.out",
+                                scrollTrigger: {
+                                    trigger: section,
+                                    start: "top 85%",
+                                    toggleActions: "play none none none"
+                                }
+                            });
+                        });
+                    }
+                })
+                .to("#mainBorder", {
+                    inset: "1rem",
+                    opacity: 0.2,
+                    duration: 2
+                }, "-=1.5");
+            });
+
+            // Parallax on landing
+            document.addEventListener("mousemove", (e) => {
+                const intro = document.getElementById('introPage');
+                if (intro && intro.style.display !== 'none') {
+                    const x = (e.clientX - window.innerWidth / 2) / 100;
+                    const y = (e.clientY - window.innerHeight / 2) / 100;
+                    gsap.to("#mainTitle", { x: x * 2, y: y * 2, duration: 1.2, ease: "sine.out" });
+                    gsap.to("#subTitle", { x: -x * 1.5, y: -y * 1.5, duration: 1.2, ease: "sine.out" });
+                }
+            });
+        };
+    </script>
+</body>
+</html>

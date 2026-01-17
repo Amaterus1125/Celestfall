@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Archive | Celestfall</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Pirata+One&family=Inter:wght@300;400&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper: #121214;
+            --ink: #d1d1d1;
+            --accent: #9e8352;
+            --gothic: 'Pirata One', system-ui;
+            --serif: 'EB Garamond', serif;
+        }
+
+        /* Hide Scrollbar */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        
+        body {
+            background-color: #050505;
+            color: var(--ink);
+            font-family: var(--serif);
+            overflow-x: hidden;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            margin: 0;
+        }
+
+        .font-gothic { font-family: var(--gothic); }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .font-cinzel-dec { font-family: 'Cinzel Decorative', cursive; }
+
+        .book-texture {
+            background-image: 
+                linear-gradient(to right, rgba(0,0,0,0.5) 0%, transparent 5%, transparent 95%, rgba(0,0,0,0.5) 100%),
+                url('https://www.transparenttextures.com/patterns/dark-leather.png');
+        }
+
+        .drop-cap {
+            float: left;
+            font-family: var(--gothic);
+            font-size: 5rem;
+            line-height: 0.8;
+            padding-top: 4px;
+            padding-right: 8px;
+            color: var(--accent);
+            text-shadow: 2px 2px 0px rgba(0,0,0,1);
+        }
+
+        .page-border {
+            border: 1px solid rgba(158, 131, 82, 0.2);
+            position: relative;
+        }
+
+        .page-border::before {
+            content: '❦';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #121214;
+            padding: 0 10px;
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+
+        .page-flip-container {
+            perspective: 2000px;
+        }
+
+        .parchment {
+            box-shadow: 0 30px 60px rgba(0,0,0,0.9);
+            transform-style: preserve-3d;
+        }
+
+        .link-gothic {
+            font-family: var(--gothic);
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .link-gothic:hover {
+            color: var(--accent);
+            text-shadow: 0 0 10px rgba(158, 131, 82, 0.5);
+        }
+
+        /* ENHANCED BUTTON STYLES */
+        .btn-gothic-redirect {
+            font-family: var(--gothic);
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            padding: 16px 48px;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 1.6rem;
+            display: inline-block;
+            cursor: pointer;
+            text-decoration: none !important;
+            background: rgba(158, 131, 82, 0.1);
+            position: relative;
+            z-index: 100;
+            pointer-events: auto; /* Ensure clickable */
+        }
+
+        .btn-gothic-redirect:hover {
+            background: var(--accent);
+            color: #050505;
+            box-shadow: 0 0 50px rgba(158, 131, 82, 0.8);
+            transform: translateY(-8px) scale(1.05);
+        }
+
+        .btn-gothic-redirect::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border: 1px solid var(--accent);
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+
+        .btn-gothic-redirect:hover::after {
+            opacity: 1;
+            inset: -10px;
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, transparent 20%, black 140%);
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        .separator-line {
+            height: 1px;
+            width: 120px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.6;
+            margin: 2rem auto;
+        }
+    </style>
+</head>
+<body class="selection:bg-yellow-900 selection:text-white">
+    <div class="vignette"></div>
+
+    <main class="relative z-10 min-h-screen flex items-center justify-center p-4 md:p-8 lg:p-12">
+        <div class="page-flip-container w-full max-w-5xl my-8">
+            <!-- The Book Container -->
+            <div class="parchment book-texture bg-[#121214] rounded-sm p-6 md:p-12 lg:p-16 relative overflow-hidden opacity-0" id="main-book">
+                
+                <!-- Decorative Corners -->
+                <div class="absolute top-0 left-0 w-16 h-16 border-t-2 border-l-2 border-[#9e8352] m-4 opacity-40"></div>
+                <div class="absolute top-0 right-0 w-16 h-16 border-t-2 border-r-2 border-[#9e8352] m-4 opacity-40"></div>
+                <div class="absolute bottom-0 left-0 w-16 h-16 border-b-2 border-l-2 border-[#9e8352] m-4 opacity-40"></div>
+                <div class="absolute bottom-0 right-0 w-16 h-16 border-b-2 border-r-2 border-[#9e8352] m-4 opacity-40"></div>
+
+                <!-- Content Layout -->
+                <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+                    
+                    <!-- Sidebar: Credentials -->
+                    <div class="md:col-span-4 flex flex-col border-b md:border-b-0 md:border-r border-gray-800 pb-8 md:pb-0 md:pr-8">
+                        <div class="flex-grow">
+                            <h1 class="font-gothic text-6xl lg:text-7xl text-accent mb-2 tracking-wide uppercase" id="title-about">About</h1>
+                            <div class="h-1 w-20 bg-accent mb-8"></div>
+                            
+                            <div class="space-y-6">
+                                <div>
+                                    <p class="font-cinzel text-xs uppercase tracking-[0.3em] text-gray-500 mb-1">Architect</p>
+                                    <h2 class="font-gothic text-3xl text-gray-200">Harshit Sharma</h2>
+                                </div>
+                                
+                                <div>
+                                    <p class="font-cinzel text-xs uppercase tracking-[0.3em] text-gray-500 mb-1">Correspondence</p>
+                                    <a href="mailto:harshit11250205@gmail.com" class="link-gothic text-xl block">harshit11250205@gmail.com</a>
+                                </div>
+
+                                <div>
+                                    <p class="font-cinzel text-xs uppercase tracking-[0.3em] text-gray-500 mb-1">Network</p>
+                                    <a href="https://www.linkedin.com/in/harshitsharma1125/" target="_blank" class="link-gothic text-xl block">LinkedIn Portal</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hidden md:block pt-12">
+                            <p class="font-gothic text-4xl opacity-10 rotate-[-90deg] origin-left translate-y-12 whitespace-nowrap">
+                                EST. MMXXIV
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Main Body and The Story -->
+                    <div class="md:col-span-8 page-border p-6 md:p-8 lg:p-10">
+                        <div class="prose prose-invert max-w-none">
+                            <h3 class="font-gothic text-3xl md:text-4xl mb-8 text-center text-accent tracking-widest uppercase">The Intent</h3>
+                            
+                            <div class="text-lg md:text-xl lg:text-2xl leading-relaxed text-gray-300 space-y-6 lg:space-y-8 text-justify">
+                                <p class="relative">
+                                    <span class="drop-cap">I</span> created this story and this website because I was never interested in giving answers, I was interested in watching how people search for them. 
+                                </p>
+                                
+                                <p>
+                                    <span class="font-cinzel-dec text-accent">Celestfall</span> is a reflection of that curiosity: a universe where order fails, perfection corrupts, and meaning only emerges through interaction.
+                                </p>
+                                
+                                <p>
+                                    I didn’t want to explain a myth; I wanted visitors to feel responsible for it, to restore something and realize that restoration itself can be a mistake. 
+                                </p>
+
+                                <div class="flex justify-center py-2 lg:py-4">
+                                    <span class="text-accent opacity-50">❦ ❦ ❦</span>
+                                </div>
+
+                                <p>
+                                    This site exists as an experiment in perception where art is incomplete, rules are unreliable, and understanding comes not from being told, but from noticing what feels wrong.
+                                </p>
+
+                                <!-- Redirect Button Container -->
+                                <div class="flex flex-col items-center justify-center pt-16 pb-8 space-y-6 relative" id="redirect-container" style="opacity: 1; visibility: visible;">
+                                    <div class="separator-line"></div>
+                                    
+                                    <a href="/" class="btn-gothic-redirect group" id="redirect-btn">
+                                        <span class="relative z-10">Return to Reality</span>
+                                        <div class="absolute inset-0 bg-accent opacity-0 group-hover:opacity-20 blur-3xl transition-opacity duration-500"></div>
+                                    </a>
+                                    
+                                    <p class="font-cinzel text-xs uppercase tracking-[0.8em] text-accent/40 animate-pulse">
+                                        The Archive is Closing
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        window.onload = () => {
+            const tl = gsap.timeline();
+
+            // 1. Initial Reveal
+            tl.fromTo("#main-book", 
+                { opacity: 0, rotationY: -15, scale: 0.9, y: 50 },
+                { opacity: 1, rotationY: 0, scale: 1, y: 0, duration: 2, ease: "power4.out" }
+            );
+
+            // 2. Content Stagger
+            tl.from(".space-y-6 > div, .page-border h3, .page-border p", {
+                opacity: 0,
+                y: 20,
+                stagger: 0.1,
+                duration: 0.8,
+                ease: "power2.out"
+            }, "-=1.2");
+
+            // 3. Button Reveal 
+            tl.fromTo("#redirect-container", 
+                { opacity: 0, y: 30 },
+                { opacity: 1, y: 0, duration: 1.2, ease: "back.out(1.7)", clearProps: "all" }, 
+                "-=0.5"
+            );
+
+            // Ambient breathing effect
+            gsap.to("#main-book", {
+                y: "-=8",
+                duration: 4,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut"
+            });
+
+            // Parallax mouse effect
+            document.addEventListener("mousemove", (e) => {
+                const x = (e.clientX / window.innerWidth - 0.5) * 8;
+                const y = (e.clientY / window.innerHeight - 0.5) * 8;
+                
+                gsap.to("#main-book", {
+                    rotationY: x,
+                    rotationX: -y,
+                    duration: 1.5,
+                    ease: "power2.out"
+                });
+            });
+        };
+    </script>
+</body>
+</html>

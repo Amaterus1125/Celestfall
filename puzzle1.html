@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tempus — The Triarch Alignment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Draggable.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Pirata+One&family=Inter:wght@300;400&display=swap');
+        
+        :root {
+            --magic-gold: #fbbf24;
+            --pure-gold: #ffd700;
+            --deep-void: #020617;
+            --obsidian: #080808;
+            --glow: rgba(251, 191, 36, 0.4);
+            --moon-silver: #cbd5e1;
+            --earth-blue: #3b82f6;
+            --sun-orange: #f97316;
+        }
+
+       /* BODY — readable UI text */
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--deep-void);
+    color: #f8fafc;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    perspective: 2500px;
+    overscroll-behavior: none;
+    touch-action: none;
+}
+
+/* HEADINGS / LORE TITLES */
+.mystic-font {
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.4em;
+}
+
+/* DRAMATIC / CURSED / ANCIENT TEXT */
+.curvy-font {
+    font-family: 'Pirata One', cursive;
+}
+
+
+        /* Cinematic Overlay Styles */
+        #lore-overlay {
+            position: fixed;
+            inset: 0;
+            background: black;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .lore-text {
+            position: absolute;
+            text-align: center;
+            opacity: 0;
+            max-width: 800px;
+            line-height: 2;
+        }
+
+        .lore-text h2 {
+            margin-bottom: 2.5rem;
+            letter-spacing: 0.6em;
+        }
+
+        .aether-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.8) 0%, #020617 100%),
+                url('https://www.transparenttextures.com/patterns/black-linen.png');
+            z-index: -2;
+            opacity: 0;
+        }
+
+        header {
+            top: 4vh !important;
+        }
+
+        #main-title {
+            font-size: clamp(20px, 4vw, 28px) !important;
+            letter-spacing: 0.8em !important;
+            margin-bottom: 1.5rem;
+        }
+
+        .glass-card {
+            background: linear-gradient(180deg, #1a1a1a 0%, #080808 100%);
+            border: 2px solid rgba(251, 191, 36, 0.5);
+            border-radius: 40px;
+            position: absolute;
+            cursor: grab;
+            width: clamp(80px, 10vh, 120px);
+            height: clamp(120px, 16vh, 180px);
+            z-index: 50;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.9), 0 0 20px var(--glow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            padding: 12px 5px;
+            overflow: hidden;
+            touch-action: none;
+            visibility: hidden;
+        }
+
+        .sigil-img {
+            width: 55%;
+            height: auto;
+            color: var(--pure-gold);
+            filter: drop-shadow(0 0 15px var(--pure-gold));
+        }
+
+        .chaos-active {
+            filter: saturate(0) brightness(0) blur(40px);
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .mended.glass-card {
+            filter: none;
+            opacity: 1;
+            pointer-events: auto;
+            visibility: visible;
+        }
+
+        .correct-pos.glass-card {
+            border-color: var(--pure-gold) !important;
+            box-shadow: 0 0 70px rgba(251, 191, 36, 0.8), inset 0 0 30px rgba(251, 191, 36, 0.3) !important;
+        }
+
+        .shard-label {
+            font-family: 'Great Vibes', cursive;
+            font-size: 16px; 
+            color: var(--pure-gold);
+            text-shadow: 0 0 10px var(--glow);
+            text-align: center;
+        }
+
+        .ritual-circle {
+            position: fixed;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .spell-bg-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(6rem, 12vw, 15vh);
+            font-family: 'Cinzel Decorative', serif;
+            font-weight: 900;
+            color: rgba(251, 191, 36, 0.04);
+            letter-spacing: 0.3em;
+            white-space: nowrap;
+            filter: blur(8px);
+            user-select: none;
+        }
+
+        .char-input {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(30px, 6vh, 60px);
+            height: clamp(50px, 8vh, 80px);
+            border-bottom: 2px solid rgba(251, 191, 36, 0.2);
+            margin: 0 0.5rem;
+            font-size: clamp(2rem, 5vh, 4rem);
+            color: #fff;
+            font-family: 'Great Vibes', cursive;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #slot-container {
+            position: fixed;
+            top: 60%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            justify-content: center;
+            gap: clamp(10px, 2vw, 30px);
+            width: 95%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #binding-hint {
+            position: absolute;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            text-align: center;
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.5rem;
+            color: rgba(251, 191, 36, 0.7);
+            letter-spacing: 0.1em;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .slot {
+            width: clamp(80px, 10vh, 120px);
+            height: clamp(120px, 16vh, 180px);
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            background: rgba(255, 255, 255, 0.01);
+            position: relative;
+        }
+
+        .slot-moon { border-color: var(--moon-silver); }
+        .slot-earth { border-color: var(--earth-blue); }
+        .slot-sun { border-color: var(--sun-orange); }
+
+        .slot::after {
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Great Vibes';
+            font-size: 16px;
+            opacity: 0.6;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        .slot-moon[data-index="0"]::after { content: 'Speculum'; color: var(--moon-silver); }
+        .slot-moon[data-index="1"]::after { content: 'Fallacia'; color: var(--moon-silver); }
+        .slot-earth[data-index="2"]::after { content: 'Aequilibrium'; color: var(--earth-blue); }
+        .slot-earth[data-index="3"]::after { content: 'Vitalitas'; color: var(--earth-blue); }
+        .slot-sun[data-index="4"]::after { content: 'Fortitudo'; color: var(--sun-orange); }
+        .slot-sun[data-index="5"]::after { content: 'Potestas'; color: var(--sun-orange); }
+
+        #ascend-btn {
+            margin-top: 3rem;
+            padding: 1rem 3.5rem;
+            border: 1px solid var(--pure-gold);
+            background: rgba(251, 191, 36, 0.05);
+            color: var(--pure-gold);
+            font-family: 'Cinzel Decorative', cursive;
+            letter-spacing: 0.5em;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+        }
+
+        #ascend-btn:hover {
+            background: var(--pure-gold);
+            color: black;
+            box-shadow: 0 0 30px var(--pure-gold);
+        }
+
+
+#scrollHint {
+    pointer-events: none;
+    text-shadow: 0 0 15px rgba(251,191,36,0.5);
+}
+
+
+
+
+    </style>
+</head>
+<body>
+
+    <div id="lore-overlay">
+        <div id="intro-content" class="contents">
+            <div class="lore-text">
+                <h2 class="mystic-font text-amber-500 text-3xl tracking-widest">BEFORE TIME WAS NAMED</h2>
+                <p class="curvy-font text-white/60 text-2xl">The Triarch held the fabric of existence in perfect symmetry.</p>
+            </div>
+            <div class="lore-text">
+                <h2 class="mystic-font text-amber-500 text-3xl tracking-widest">THE SHATTERING</h2>
+                <p class="curvy-font text-white/60 text-2xl">A whisper of chaos tore the Reflection from the Sun, and the Earth from its axis.</p>
+            </div>
+            <div class="lore-text">
+                <h2 class="mystic-font text-amber-500 text-3xl tracking-widest">THE FRAGMENTS</h2>
+                <p class="curvy-font text-white/60 text-2xl">Six shards of eternity were cast into the void, drifting between the layers of the Aether.</p>
+            </div>
+            <div class="lore-text">
+                <h2 class="mystic-font text-amber-500 text-3xl tracking-widest">YOUR MANDATE</h2>
+                <p class="curvy-font text-white/60 text-2xl">Reach into the silence. Call the pieces home. <br><span class="text-amber-200 mt-8 block">Restore the Triarch Alignment.</span></p>
+            </div>
+        </div>
+
+        <div id="outro-content" class="contents hidden">
+            <div class="lore-text">
+                <h2 class="mystic-font text-amber-500 text-3xl tracking-widest">CELESTFALL HAS BEGUN</h2>
+                <p class="curvy-font text-white/60 text-2xl">The very event everyone feared. The end whispered in every prophecy.</p>
+            </div>
+            <div class="lore-text">
+                <h2 class="mystic-font text-amber-500 text-3xl tracking-widest">THE FATAL DESIGN</h2>
+                <p class="curvy-font text-white/60 text-2xl">It was not a mistake. It was always meant to happen.</p>
+            </div>
+            <div class="lore-text">
+                <h2 class="mystic-font text-amber-500 text-3xl tracking-widest">THE OVERPOWERED CHAOS</h2>
+                <p class="curvy-font text-white/60 text-2xl">When order is forced upon the void, the chaos becomes empowered to corrupt all existence.</p>
+            </div>
+            <div class="lore-text flex flex-col items-center">
+                <h2 class="mystic-font text-amber-500 text-4xl tracking-[0.6em]">SYZYGY</h2>
+                <p class="curvy-font text-white/40 text-2xl italic mb-6">Darkness is the only perfect alignment left.</p>
+                <p class="mystic-font text-amber-200 text-xl tracking-[0.5em]">1ST PROPHECY COMPLETED</p>
+                <button id="ascend-btn" onclick="completeAndAscend()">ASCEND</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="aether-bg"></div>
+
+    <canvas id="particle-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <div id="ui-wrapper" class="relative w-full h-full flex flex-col items-center opacity-0">
+        <header class="fixed w-full text-center z-50 px-4">
+            <div id="scoreUI" class="mb-4 opacity-0 transition-opacity duration-1000">
+                <p class="score-riddle text-amber-500/60 curvy-font text-xl">Celestial Harmony</p>
+                <div id="scoreCounter" class="mystic-font text-amber-200 tracking-[0.5em] text-lg">SILENCE</div>
+            </div>
+            <div id="instruction" class="space-y-4">
+                <h1 id="main-title" class="mystic-font text-amber-400">THE TRIARCH</h1>
+                <p id="sub-instruction" class="curvy-font text-white/40 text-lg">Scroll to gather the fragments of eternity</p>
+            </div>
+        </header>
+
+        <div id="ritualCircle" class="ritual-circle">
+            <div id="bgSpellText" class="spell-bg-text">TRIARCH</div>
+            <div id="incantLabel"
+     class="mb-16 curvy-font text-[24px] text-amber-200/80 tracking-wide animate-pulse">
+  Type <span class="text-amber-300 tracking-[0.3em]">TRIARCH</span> to bind the fragments
+</div>
+
+            <div id="spellInputs" class="flex flex-wrap justify-center px-4"></div>
+        </div>
+
+        <div id="slot-container">
+            <div id="binding-hint">"Drag the shards to the domains where they first belonged..."</div>
+            <div class="slot slot-moon" data-type="moon" data-index="0"></div>
+            <div class="slot slot-moon" data-type="moon" data-index="1"></div>
+            <div class="slot slot-earth" data-type="earth" data-index="2"></div>
+            <div class="slot slot-earth" data-type="earth" data-index="3"></div>
+            <div class="slot slot-sun" data-type="sun" data-index="4"></div>
+            <div class="slot slot-sun" data-type="sun" data-index="5"></div>
+        </div>
+
+        <div id="grid-container"></div>
+
+        <footer id="progressUI" class="fixed bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center z-50">
+            <div class="w-[1px] h-24 bg-amber-900/30 relative">
+                <div id="scrollFill" class="absolute top-0 left-0 w-full bg-amber-500 h-0 shadow-[0_0_20px_#fbbf24]"></div>
+            </div>
+            <span class="mt-6 mystic-font text-[12px] text-white/30 tracking-[0.5em] uppercase">Manifesting...</span>
+
+           <div id="scrollHint" class="mt-6 text-center opacity-80">
+  <p class="curvy-font text-amber-300 text-lg tracking-wide animate-pulse">
+    ⟱ Scroll to awaken the fragments ⟱
+  </p>
+</div>
+
+
+
+        </footer>
+    </div>
+
+    <script>
+        gsap.registerPlugin(Draggable);
+
+        const gridContainer = document.getElementById('grid-container');
+        const scrollFill = document.getElementById('scrollFill');
+        const ritualCircle = document.getElementById('ritualCircle');
+        const spellInputs = document.getElementById('spellInputs');
+        const slotContainer = document.getElementById('slot-container');
+        const scoreCounter = document.getElementById('scoreCounter');
+        const loreOverlay = document.getElementById('lore-overlay');
+        const ascendBtn = document.getElementById('ascend-btn');
+        
+        let progress = 0;
+        let isAssembled = false;
+        let isMended = false;
+        let puzzleComplete = false;
+        let introPlaying = true;
+        let outroPlaying = false;
+        let spellIndex = 0;
+        let currentWord = "TRIARCH";
+        const FINAL_WORD = "CELESTFALL";
+
+        function playLoreSequence(containerId, callback) {
+            const container = document.getElementById(containerId);
+            container.classList.remove('hidden');
+            const loreTexts = container.querySelectorAll('.lore-text');
+            
+            gsap.to(loreOverlay, { opacity: 1, duration: 1.5, pointerEvents: 'auto' });
+            
+            const tl = gsap.timeline({
+                onComplete: () => { if (callback) callback(); }
+            });
+
+            loreTexts.forEach((text, i) => {
+                const isLast = i === loreTexts.length - 1;
+                tl.to(text, { opacity: 1, duration: 2, ease: "power2.inOut" });
+                if (!isLast) {
+                    tl.to(text, { opacity: 0, duration: 2, ease: "power2.inOut" }, "+=2.5");
+                } else {
+                    tl.to(ascendBtn, { opacity: 1, y: 0, pointerEvents: 'auto', duration: 1, ease: "power2.out" }, "+=1");
+                }
+            });
+        }
+
+        function startGameplay() {
+            introPlaying = false;
+            gsap.to(loreOverlay, { opacity: 0, duration: 2, pointerEvents: 'none' });
+            gsap.to('.aether-bg', { opacity: 1, duration: 2 });
+            gsap.to('#ui-wrapper', { opacity: 1, duration: 2 });
+            gsap.set('.glass-card', { visibility: 'visible' });
+        }
+
+        function completeAndAscend() {
+            localStorage.setItem('prophecy1_complete', 'true');
+            window.location.href = 'ascend.html';
+        }
+
+        window.onload = () => {
+            playLoreSequence('intro-content', startGameplay);
+            anim();
+        };
+
+        const sigils = [
+            "M20,20 Q50,0 80,20 T80,80 Q50,100 20,80 T20,20", 
+            "M10,10 L90,90 M10,90 L90,10", 
+            "M50,10 L90,50 L50,90 L10,50 Z", 
+            "M50,10 V90 M10,50 H90", 
+            "M50,10 L10,90 H90 Z", 
+            "M10,10 H90 V90 H10 Z" 
+        ];
+
+        const items = [
+            { id: 'reflection', type: 'moon', title: 'Reflection' },
+            { id: 'illusion', type: 'moon', title: 'Illusion' },
+            { id: 'balance', type: 'earth', title: 'Balance' },
+            { id: 'life', type: 'earth', title: 'Life' },
+            { id: 'strength', type: 'sun', title: 'Strength' },
+            { id: 'power', type: 'sun', title: 'Power' }
+        ];
+
+        const cards = [];
+        const timeline = gsap.timeline({ paused: true });
+
+        items.forEach((item, i) => {
+            const card = document.createElement('div');
+            card.className = `glass-card chaos-active`;
+            card.setAttribute('data-type', item.type);
+            card.setAttribute('data-id', item.id);
+            card.innerHTML = `
+                <div class="shard-label pointer-events-none">${item.title}</div>
+                <svg class="sigil-img pointer-events-none" viewBox="0 0 100 100"><path d="${sigils[i]}" stroke="currentColor" fill="none" stroke-width="4"/></svg>
+                <div class="w-8 h-[1px] bg-amber-500/30 pointer-events-none"></div>
+            `;
+            gsap.set(card, { left: `${10+Math.random()*80}%`, top: `${10+Math.random()*80}%`, xPercent: -50, yPercent: -50 });
+            gridContainer.appendChild(card);
+            cards.push(card);
+
+            timeline.fromTo(card, {
+                x: (Math.random() - 0.5) * window.innerWidth * 2,
+                y: (Math.random() - 0.5) * window.innerHeight * 2,
+                z: 2000, rotationX: Math.random() * 720, rotationY: Math.random() * 720, opacity: 0, scale: 0
+            }, {
+                x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, opacity: 1, scale: 1,
+                duration: 4, ease: "power2.inOut"
+            }, i * 0.1);
+        });
+
+        function setupSpell(word) {
+            currentWord = word.toUpperCase();
+            spellInputs.innerHTML = '';
+            spellIndex = 0;
+            [...currentWord].forEach((_, i) => {
+                const div = document.createElement('div');
+                div.className = 'char-input';
+                div.id = `char-${i}`;
+                spellInputs.appendChild(div);
+            });
+            document.getElementById('bgSpellText').innerText = currentWord;
+        }
+        setupSpell(currentWord);
+
+        window.addEventListener('wheel', (e) => {
+            if (introPlaying || isAssembled || isMended || outroPlaying) return;
+            progress = Math.min(Math.max(progress + (e.deltaY * 0.0006), 0), 1);
+            gsap.to(timeline, { progress: progress, duration: 0.4 });
+            gsap.to(scrollFill, { height: `${progress * 100}%`, duration: 0.1 });
+
+            if (progress > 0.99 && !isAssembled) {
+    isAssembled = true;
+
+    // Fade out scroll hint
+    gsap.to("#scrollHint", { opacity: 0, duration: 0.6 });
+
+    // Update instruction text
+    document.getElementById("sub-instruction").innerText =
+        "Type the sacred word to bind the ritual";
+
+    gsap.to(ritualCircle, { opacity: 1, duration: 1.2 });
+    gsap.to("#progressUI", { opacity: 0, y: 50, duration: 1 });
+}
+
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (introPlaying || !isAssembled || outroPlaying) return;
+            if (e.key === "Backspace" && spellIndex > 0) {
+                spellIndex--;
+                const charEl = document.getElementById(`char-${spellIndex}`);
+                if (charEl) { charEl.innerText = ""; charEl.classList.remove('char-active'); }
+                return;
+            }
+            if (puzzleComplete && spellIndex >= currentWord.length) return;
+            const key = e.key.toUpperCase();
+            if (key === currentWord[spellIndex]) {
+                const charEl = document.getElementById(`char-${spellIndex}`);
+                if(charEl) {
+                    charEl.innerText = key; charEl.classList.add('char-active');
+                    spellIndex++;
+                    if (spellIndex === currentWord.length) {
+                        if (!isMended) { setTimeout(mendingSequence, 600); } 
+                        else { setTimeout(triggerOutro, 600); }
+                    }
+                }
+            }
+        });
+
+        function mendingSequence() {
+            isMended = true;
+            gridContainer.style.pointerEvents = "auto";
+            gsap.to(ritualCircle, { opacity: 0, y: -40, duration: 0.8 });
+            gsap.to([slotContainer, "#scoreUI"], { opacity: 1, duration: 1.5, stagger: 0.3 });
+            document.getElementById('sub-instruction').innerText = "Bind the Shards to their elemental domains";
+            cards.forEach((c, i) => {
+                c.classList.remove('chaos-active'); c.classList.add('mended');
+                gsap.to(c, { 
+                    top: "85%", left: `${15 + (i * 14)}%`, 
+                    duration: 1.8, delay: i * 0.1, ease: "expo.out",
+                    onComplete: () => initDraggable(c)
+                });
+            });
+        }
+
+        function initDraggable(card) {
+            Draggable.create(card, {
+                type: "x,y", bounds: "body",
+                onDragStart: function() { gsap.to(this.target, { scale: 1.05, zIndex: 1000, boxShadow: "0 20px 60px rgba(0,0,0,1), 0 0 50px var(--pure-gold)" }); },
+                onDragEnd: function() {
+                    let snapped = false;
+                    const slots = document.querySelectorAll('.slot');
+                    slots.forEach(slot => {
+                        if (this.hitTest(slot, "50%")) {
+                            const rect = slot.getBoundingClientRect();
+                            const cardRect = this.target.getBoundingClientRect();
+                            gsap.to(this.target, {
+                                x: "+=" + (rect.left - cardRect.left), y: "+=" + (rect.top - cardRect.top),
+                                duration: 0.4, ease: "power2.out",
+                                onComplete: () => {
+                                    const slotId = parseInt(slot.dataset.index);
+                                    const cardId = this.target.dataset.id;
+                                    const shardToSlotMap = { 'reflection': 0, 'illusion': 1, 'balance': 2, 'life': 3, 'strength': 4, 'power': 5 };
+                                    if (shardToSlotMap[cardId] === slotId) this.target.classList.add('correct-pos');
+                                    else this.target.classList.remove('correct-pos');
+                                    updateScore();
+                                }
+                            });
+                            snapped = true;
+                        }
+                    });
+                    if (!snapped) { this.target.classList.remove('correct-pos'); updateScore(); gsap.to(this.target, { scale: 1, zIndex: 50 }); }
+                }
+            });
+        }
+
+        function updateScore() {
+            const correctCount = document.querySelectorAll('.correct-pos').length;
+            const titles = ["SILENCE", "FIRST BEAM", "ECHOING EARTH", "TRINITY STIRRING", "CELESTIAL QUADRANT", "ALMOST ALIGNED", "SYZYGY"];
+            scoreCounter.innerText = titles[correctCount] || "SYZYGY";
+            if (correctCount === 6 && !puzzleComplete) {
+                puzzleComplete = true;
+                setTimeout(() => {
+                    setupSpell(FINAL_WORD);
+                    gsap.to([slotContainer, "header", ".glass-card"], { opacity: 0, duration: 1.5, pointerEvents: "none" });
+                    gsap.to(ritualCircle, { opacity: 1, y: 0, scale: 1.1, duration: 1.5, delay: 0.5 });
+                    document.getElementById('incantLabel').innerText = "The domains are bound. Invoke CELESTFALL...";
+                }, 1000);
+            }
+        }
+
+        function triggerOutro() {
+            outroPlaying = true;
+            document.getElementById('intro-content').classList.add('hidden');
+            gsap.to("#ui-wrapper", { 
+                opacity: 0, scale: 0.8, filter: "blur(40px) brightness(0)", 
+                duration: 2.5, ease: "power4.in",
+                onComplete: () => { playLoreSequence('outro-content'); }
+            });
+        }
+
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let bgParticles = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+        class AmbientParticle {
+            constructor() { 
+                this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; 
+                this.s = Math.random() * 2 + 1; this.v = Math.random() * 0.4 + 0.1; this.o = Math.random();
+            }
+            draw() { 
+                ctx.fillStyle = `rgba(251, 191, 36, ${this.o * 0.3})`; ctx.beginPath(); ctx.arc(this.x, this.y, this.s, 0, Math.PI * 2); ctx.fill(); 
+                this.y -= this.v; if (this.y < 0) this.y = canvas.height; 
+            }
+        }
+        for (let i = 0; i < 120; i++) bgParticles.push(new AmbientParticle());
+        function anim() { ctx.clearRect(0, 0, canvas.width, canvas.height); bgParticles.forEach(p => p.draw()); requestAnimationFrame(anim); }
+    </script>
+</body>
+</html>

@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mirror World | Celestial Butterfly Invocation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Pirata+One&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020204;
+            --text: #ffffff;
+            --moonlight: #f5f5f5;
+            --moon-glow: rgba(245, 245, 245, 0.4);
+            --sunlight: #fff5e6;
+            --sun-glow: rgba(255, 230, 180, 0.5);
+            --lens-texture: rgba(255, 255, 255, 0.05); 
+            --card-front-frame: rgba(22, 22, 22, 0.85);
+            --card-back-frame: rgba(13, 13, 13, 0.95);
+            --butterfly-gold: #ffd700;
+        }
+
+        /* HIDE SCROLLBAR BUT KEEP SCROLLING */
+        html, body {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        body::-webkit-scrollbar {
+            display: none;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Cinzel', serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+            cursor: none;
+        }
+
+        /* INTRO & OUTRO OVERLAYS */
+        #intro-overlay, #outro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            z-index: 20000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 3s ease-in-out, visibility 3s;
+        }
+
+        #outro-overlay {
+            opacity: 0;
+            visibility: hidden;
+            background: #ffffff;
+        }
+
+        .screen-text {
+            font-family: 'Pirata One', system-ui;
+            font-size: 2.2rem;
+            color: #000000;
+            text-align: center;
+            max-width: 850px;
+            padding: 40px;
+            opacity: 0;
+            position: absolute;
+            letter-spacing: 4px;
+            line-height: 1.4;
+            transition: opacity 2s ease-in-out;
+        }
+
+        .screen-text.active {
+            opacity: 1;
+        }
+
+        /* PROPHECY PAGE */
+        #prophecy-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            color: #fff;
+            z-index: 30000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 4s ease;
+        }
+
+        .prophecy-title {
+            font-family: 'Pirata One', cursive;
+            font-size: 3.5rem;
+            color: var(--butterfly-gold);
+            margin-bottom: 20px;
+            letter-spacing: 10px;
+        }
+
+        .prophecy-lore {
+            font-family: 'Cinzel', serif;
+            max-width: 600px;
+            line-height: 1.8;
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        .restart-btn {
+            background: transparent;
+            border: 1px solid var(--butterfly-gold);
+            color: var(--butterfly-gold);
+            padding: 15px 40px;
+            font-family: 'Pirata One', cursive;
+            font-size: 1.2rem;
+            cursor: pointer;
+            letter-spacing: 3px;
+            transition: all 0.5s;
+            position: relative;
+            z-index: 30001;
+        }
+
+        .restart-btn:hover {
+            background: var(--butterfly-gold);
+            color: #000;
+            box-shadow: 0 0 20px var(--butterfly-gold);
+        }
+
+        /* MAIN WORLD STYLES */
+        #world-container {
+            width: 100%;
+            min-height: 200vh;
+            transform: scaleX(-1);
+            display: flex;
+            flex-direction: column;
+            perspective: 2000px;
+            opacity: 0;
+            transition: opacity 2s ease;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(20, 20, 35, 1) 0%, rgba(2, 2, 4, 1) 80%),
+                url('https://www.transparenttextures.com/patterns/stardust.png');
+        }
+
+        header {
+            padding: 80px 20px 20px 20px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .cryptic-heading {
+            font-family: 'Pirata One', system-ui;
+            font-size: 2.5rem;
+            letter-spacing: 5px;
+            color: var(--text);
+            text-shadow: 0 0 15px rgba(255,255,255,0.2);
+            opacity: 0.9;
+        }
+
+        section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .cards-grid {
+            display: flex;
+            gap: 40px;
+            max-width: 1200px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .card-container {
+            width: 260px;
+            height: 400px;
+            perspective: 1200px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card-inner.is-flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            background: var(--card-front-frame);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px var(--moon-glow);
+        }
+
+        .card-face.back { transform: rotateY(180deg); background: var(--card-back-frame); }
+
+        .hint-text {
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            color: #555;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .word {
+            display: inline-block;
+            transition: color 0.4s, text-shadow 0.4s, transform 0.4s, opacity 0.4s;
+            white-space: pre;
+            opacity: 0.5;
+            transform: scaleX(1);
+        }
+
+        .word.corrected {
+            transform: scaleX(-1);
+            color: #fff;
+            text-shadow: 0 0 15px white, 0 0 30px white;
+            opacity: 1;
+            font-weight: bold;
+        }
+
+        .glitch-word {
+            display: inline-block;
+            white-space: pre;
+            color: var(--butterfly-gold);
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+            transition: all 0.4s ease;
+            opacity: 0.8;
+            transform: scaleX(1);
+        }
+
+        .glitch-word.corrected {
+            transform: scaleX(-1);
+            text-shadow: 0 0 20px var(--butterfly-gold), 0 0 40px var(--butterfly-gold);
+            opacity: 1;
+            font-weight: bold;
+        }
+
+        /* INVOCATION AREA */
+        #invocation-section {
+            background: linear-gradient(to bottom, transparent, rgba(20, 10, 30, 0.6));
+        }
+
+        .spell-writing-area {
+            width: 600px;
+            padding: 50px;
+            border-radius: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+
+        .puzzle-inputs {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .spell-input-box {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            color: var(--text);
+            font-family: 'Pirata One', cursive;
+            font-size: 1.5rem;
+            width: 140px;
+            padding: 10px;
+            text-align: center;
+            outline: none;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+            transform: scaleX(1);
+        }
+
+        .spell-input-box.corrected {
+            transform: scaleX(-1);
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255,255,255,0.1);
+        }
+
+        .spell-input-box:focus {
+            border-color: var(--butterfly-gold);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        #invoke-btn {
+            margin-top: 30px;
+            width: 100px;
+            height: 100px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.3s, filter 0.8s, opacity 0.8s;
+            opacity: 0.15;
+            pointer-events: none;
+            transform: scaleX(1);
+        }
+
+        #invoke-btn.ready {
+            opacity: 1;
+            pointer-events: auto;
+            filter: drop-shadow(0 0 15px var(--butterfly-gold));
+        }
+
+        #invoke-btn.corrected {
+            transform: scaleX(-1);
+        }
+
+        #invoke-btn svg {
+            width: 100%;
+            height: 100%;
+            fill: var(--butterfly-gold);
+            transition: fill 0.8s ease;
+        }
+
+        #invoke-btn.activated svg {
+            fill: #ffffff;
+            filter: drop-shadow(0 0 30px #fff);
+        }
+
+        #invoke-btn:hover {
+            transform: scale(1.1) scaleX(1);
+        }
+
+        /* CURSOR & LENS */
+        #cursor {
+            position: fixed;
+            width: 12px; height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 40000;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px #fff;
+            display: none;
+        }
+
+        #lens {
+            position: fixed;
+            width: 280px; height: 280px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+            z-index: 19999;
+            display: none;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 70%, transparent 100%);
+            backdrop-filter: contrast(1.4) brightness(1.4) saturate(1.2) blur(1px); 
+            box-shadow: inset 0 0 50px rgba(255,255,255,0.2), 0 0 60px rgba(0,0,0,0.8);
+        }
+
+        #butterfly-swarm {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 25000;
+        }
+
+        .butterfly {
+            position: absolute;
+            width: 15px; height: 15px;
+            background: var(--butterfly-gold);
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            opacity: 0;
+        }
+
+        /* ENHANCED SCROLL HINT STYLES */
+        .scroll-hint-container {
+            position: absolute;
+            bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            transition: opacity 0.8s ease, visibility 0.8s;
+            z-index: 100;
+        }
+
+        .scroll-hint-container.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .scroll-hint {
+            font-size: 11px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.4);
+            transform: scaleX(-1); /* Keep the mirrored theme */
+            font-family: 'Pirata One', cursive;
+            animation: pulse-text 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse-text {
+            0%, 100% { opacity: 0.4; transform: scaleX(-1) scale(1); }
+            50% { opacity: 0.8; transform: scaleX(-1) scale(1.05); }
+        }
+
+        .mouse-icon {
+            width: 22px;
+            height: 36px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            position: relative;
+            transform: scaleX(-1);
+        }
+
+        .mouse-wheel {
+            width: 3px;
+            height: 7px;
+            background: var(--butterfly-gold);
+            border-radius: 2px;
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: scroll-wheel-anim 1.8s infinite ease-in-out;
+        }
+
+        @keyframes scroll-wheel-anim {
+            0% { transform: translate(-50%, 0); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: translate(-50%, 12px); opacity: 0; }
+        }
+
+        .scroll-arrow-icon {
+            width: 12px;
+            height: 12px;
+            border-right: 2px solid rgba(255, 255, 255, 0.3);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            transform: rotate(45deg);
+            margin-top: -5px;
+            animation: arrow-bounce 2s infinite;
+        }
+
+        @keyframes arrow-bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) rotate(45deg); }
+            40% { transform: translateY(8px) rotate(45deg); }
+            60% { transform: translateY(4px) rotate(45deg); }
+        }
+
+        h1 { font-size: 1.5rem; margin-bottom: 10px; font-weight: 400; letter-spacing: 3px; }
+        p { font-size: 0.8rem; line-height: 1.6; color: #888; font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body>
+
+    <!-- Intro Sequence -->
+    <div id="intro-overlay">
+        <div class="screen-text" id="t1">The Sun, the Moon, and the Earth...<br>they are closing in.</div>
+        <div class="screen-text" id="t2">The alignment is near,<br>but the shadows haven't claimed us yet.</div>
+        <div class="screen-text" id="t3">It is never too late to defy the reflection.</div>
+        <div class="screen-text" id="t4">The Celestial Butterfly remembers the ancient favour.</div>
+        <div class="screen-text" id="t5">Ink the prismatic sigils; write the spell to call her.<br>She who bleeds color into the white void.</div>
+        <div class="screen-text" id="t6">It is time to summon the Winged Herald.<br>It is time to make a wish.</div>
+    </div>
+
+    <!-- Outro Sequence -->
+    <div id="outro-overlay">
+        <div class="screen-text" id="o1">The Incantation has been heard.</div>
+        <div class="screen-text" id="o2">She did not descend from the Solar Core,<br>nor did she rise from the Lunar Tide or the Ancient Soil.</div>
+        <div class="screen-text" id="o3">She emerged from the pulse of your own ghost,<br>from the marrow of your secret mirrors.</div>
+        <div class="screen-text" id="o4">The Prismatic Monarch stands before you,<br>radiant as a dying star, elegant as a forgotten thought.</div>
+        <div class="screen-text" id="o5">The favor is returned. The door is ajar.<br>Make your wish. Make it reality.</div>
+    </div>
+
+    <!-- Prophecy Completion -->
+    <div id="prophecy-page">
+        <h1 class="prophecy-title">PROPHECY VII COMPLETED</h1>
+        <p class="prophecy-lore">
+            "When the three wells are bridged and the mirror is broken, the seeker shall find that the light was never external. The butterfly is not a visitor; it is the resident of the internal horizon. The Seventh Seal of the Hidden Order has dissolved into gold. The world waits for your word."
+        </p>
+        <button class="restart-btn" onclick="goToAscend()">Ending</button>
+    </div>
+
+    <div id="cursor"></div>
+    <div id="lens"></div>
+    <div id="butterfly-swarm"></div>
+
+    <div id="world-container">
+        <header>
+            <h2 class="cryptic-heading rev-text">Orders Hidden The of Vessels</h2>
+        </header>
+
+        <section id="cards-section">
+            <div class="cards-grid">
+                <!-- MOON CARD -->
+                <div class="card-container">
+                    <div class="card-inner">
+                        <div class="card-face front">
+                            <h1 class="rev-text">MOON</h1>
+                            <p class="rev-text">dark. the in long <span class="glitch-word">LOST </span> Paths</p>
+                            <span class="hint-text rev-text">(Well I)</span>
+                        </div>
+                        <div class="card-face back">
+                            <h1 class="rev-text">TIDE LUNAR</h1>
+                            <p class="rev-text">tides. <span class="glitch-word">LOW</span> with drift Secrets</p>
+                            <span class="hint-text rev-text">(Well I)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUN CARD -->
+                <div class="card-container">
+                    <div class="card-inner">
+                        <div class="card-face front">
+                            <h1 class="rev-text"> SUN</h1>
+                            <p class="rev-text">
+                                eye waking the <span class="glitch-word">EVADES</span> Truth <br>
+                                returns fire does fails Illusion 
+                            </p>
+                            <span class="hint-text rev-text">(Well II)</span>
+                        </div>
+                        <div class="card-face back">
+                            <h1 class="rev-text">CORE SOLAR</h1>
+                            <p class="rev-text">everything. to <span class="glitch-word">ENERGY </span> Gives</p>
+                            <span class="hint-text rev-text">(Well II)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EARTH CARD -->
+                <div class="card-container">
+                    <div class="card-inner">
+                        <div class="card-face front">
+                            <h1 class="rev-text"> EARTH</h1>
+                            <p class="rev-text">ago. <span class="glitch-word">LONG</span> deep buried Starlight</p>
+                            <span class="hint-text rev-text">(Well III)</span>
+                        </div>
+                        <div class="card-face back">
+                            <h1 class="rev-text">SOIL</h1>
+                            <p class="rev-text"><span class="glitch-word">LOAD </span> heavy a is Wisdom</p>
+                            <span class="hint-text rev-text">(Well III)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ENHANCED SCROLL HINT -->
+            <div class="scroll-hint-container" id="main-scroll-hint">
+                <div class="scroll-hint">Scroll Deeply To Invoke</div>
+                <div class="mouse-icon">
+                    <div class="mouse-wheel"></div>
+                </div>
+                <div class="scroll-arrow-icon"></div>
+            </div>
+        </section>
+
+        <section id="invocation-section">
+            <div class="spell-writing-area">
+                <h3 class="rev-text" style="font-size: 1.2rem; color: #777; letter-spacing: 4px;">Wells Spirit Three the Align</h3>
+                
+                <div class="puzzle-inputs">
+                    <input type="text" class="spell-input-box" placeholder="WELL I" maxlength="8">
+                    <input type="text" class="spell-input-box" placeholder="WELL II" maxlength="8">
+                    <input type="text" class="spell-input-box" placeholder="WELL III" maxlength="8">
+                </div>
+
+                <button id="invoke-btn" title="Invoke">
+                    <svg viewBox="0 0 100 100">
+                        <path d="M50 30 C30 10 5 20 5 50 C5 70 30 90 50 70 C70 90 95 70 95 50 C95 20 70 10 50 30 Z" />
+                        <path d="M50 20 L50 80" stroke="black" stroke-width="2" />
+                    </svg>
+                </button>
+
+                <p class="rev-text" style="font-size: 0.8rem; color: #555; letter-spacing: 2px;">Glyphs Golden the Enter</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const opticalLens = document.getElementById('lens');
+        const focusCursor = document.getElementById('cursor');
+        const invokeBtn = document.getElementById('invoke-btn');
+        const inputs = document.querySelectorAll('.spell-input-box');
+        const world = document.getElementById('world-container');
+        const introOverlay = document.getElementById('intro-overlay');
+        const outroOverlay = document.getElementById('outro-overlay');
+        const prophecyPage = document.getElementById('prophecy-page');
+        const scrollHint = document.getElementById('main-scroll-hint');
+        const LENS_RADIUS = 140;
+
+        const VALID_WORDS = ["LOST", "LOW", "EVADES", "ENERGY", "LONG", "LOAD"];
+
+        const runTextSequence = async (prefix, count) => {
+            for (let i = 1; i <= count; i++) {
+                const el = document.getElementById(`${prefix}${i}`);
+                if (!el) continue;
+                el.classList.add('active');
+                await new Promise(r => setTimeout(r, 4500)); 
+                el.classList.remove('active');
+                await new Promise(r => setTimeout(r, 1500));
+            }
+        };
+
+        const initScene = async () => {
+            focusCursor.style.display = 'block';
+            await runTextSequence('t', 6);
+            introOverlay.style.opacity = '0';
+            setTimeout(() => {
+                introOverlay.style.visibility = 'hidden';
+                world.style.opacity = '1';
+                document.body.style.overflowY = 'auto';
+            }, 3000); 
+        };
+
+        window.onload = initScene;
+
+        // Hide hint on scroll
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                scrollHint.classList.add('hidden');
+            } else {
+                scrollHint.classList.remove('hidden');
+            }
+        });
+
+        function tokenize() {
+            document.querySelectorAll('.rev-text').forEach(el => {
+                const html = el.innerHTML;
+                el.innerHTML = '';
+                const div = document.createElement('div');
+                div.innerHTML = html;
+                Array.from(div.childNodes).forEach(node => {
+                    if (node.nodeType === 3) {
+                        node.textContent.split(/(\s+)/).forEach(word => {
+                            if (word.trim()) {
+                                const span = document.createElement('span');
+                                span.className = 'word';
+                                span.textContent = word;
+                                el.appendChild(span);
+                            } else {
+                                el.appendChild(document.createTextNode(word));
+                            }
+                        });
+                    } else {
+                        el.appendChild(node.cloneNode(true));
+                    }
+                });
+            });
+        }
+
+        tokenize();
+
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+            focusCursor.style.left = x + 'px';
+            focusCursor.style.top = y + 'px';
+            
+            const inIntro = introOverlay.style.visibility !== 'hidden';
+            const inOutro = outroOverlay.style.visibility === 'visible';
+            const inProphecy = prophecyPage.style.display === 'flex';
+
+            if(!inIntro && !inOutro && !inProphecy) {
+                opticalLens.style.display = 'block';
+                opticalLens.style.left = (x - LENS_RADIUS) + 'px';
+                opticalLens.style.top = (y - LENS_RADIUS) + 'px';
+            } else {
+                opticalLens.style.display = 'none';
+            }
+
+            // High-precision correction checking
+            document.querySelectorAll('.word, .glitch-word, .hint-text span').forEach(span => {
+                const rect = span.getBoundingClientRect();
+                const dist = Math.hypot(x - (rect.left + rect.width / 2), y - (rect.top + rect.height / 2));
+                if (dist < LENS_RADIUS) span.classList.add('corrected');
+                else span.classList.remove('corrected');
+            });
+
+            inputs.forEach(input => {
+                const rect = input.getBoundingClientRect();
+                const dist = Math.hypot(x - (rect.left + rect.width / 2), y - (rect.top + rect.height / 2));
+                if (dist < LENS_RADIUS) input.classList.add('corrected');
+                else input.classList.remove('corrected');
+            });
+
+            const btnRect = invokeBtn.getBoundingClientRect();
+            if (Math.hypot(x - (btnRect.left + btnRect.width / 2), y - (btnRect.top + btnRect.height / 2)) < LENS_RADIUS) {
+                invokeBtn.classList.add('corrected');
+            } else {
+                invokeBtn.classList.remove('corrected');
+            }
+        });
+
+        function checkPuzzle() {
+            let correctCount = 0;
+            inputs.forEach(input => {
+                if (VALID_WORDS.includes(input.value.toUpperCase())) {
+                    correctCount++;
+                }
+            });
+            if (correctCount >= 3) invokeBtn.classList.add('ready');
+            else invokeBtn.classList.remove('ready');
+        }
+
+        inputs.forEach(input => input.addEventListener('input', checkPuzzle));
+
+        document.querySelectorAll('.card-container').forEach(card => {
+            const inner = card.querySelector('.card-inner');
+            card.addEventListener('click', () => inner.classList.toggle('is-flipped'));
+        });
+
+        invokeBtn.addEventListener('click', () => {
+            if (invokeBtn.classList.contains('ready')) {
+                invokeBtn.classList.add('activated');
+                triggerInvocation();
+            }
+        });
+
+        async function triggerInvocation() {
+            inputs.forEach(i => i.disabled = true);
+            invokeBtn.style.pointerEvents = "none";
+            document.body.style.overflow = 'hidden';
+                    
+            const swarm = document.getElementById('butterfly-swarm');
+            const colors = ['#ffffff', '#ffd700', '#f0f0f0'];
+
+            for (let i = 0; i < 200; i++) {
+                const b = document.createElement('div');
+                b.className = 'butterfly';
+                b.style.left = Math.random() * 100 + 'vw';
+                b.style.top = '110vh';
+                b.style.background = colors[Math.floor(Math.random() * colors.length)];
+                swarm.appendChild(b);
+                b.animate([
+                    { transform: 'translateY(0) rotate(0deg) scale(0.5)', opacity: 0 },
+                    { opacity: 1, offset: 0.1 },
+                    { transform: `translate(${(Math.random()-0.5)*1200}px, -150vh) rotate(${Math.random()*2500}deg) scale(4)`, opacity: 0 }
+                ], {
+                    duration: 5000 + Math.random() * 5000,
+                    easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                    delay: Math.random() * 1500
+                });
+            }
+
+            world.animate([
+                { filter: 'brightness(1) contrast(1) blur(0px)' },
+                { filter: 'brightness(15) contrast(0.1) blur(30px)', opacity: 0 }
+            ], { duration: 6000, fill: 'forwards', easing: 'ease-in-out' });
+
+            await new Promise(r => setTimeout(r, 6000));
+
+            outroOverlay.style.visibility = 'visible';
+            outroOverlay.style.opacity = '1';
+                    
+            await new Promise(r => setTimeout(r, 2000)); 
+            await runTextSequence('o', 5);
+
+            outroOverlay.style.opacity = '0';
+            setTimeout(() => {
+                outroOverlay.style.visibility = 'hidden';
+                localStorage.setItem("prophecy7_complete", "true");
+                prophecyPage.style.display = 'flex';
+                setTimeout(() => {
+                    prophecyPage.style.opacity = '1';
+                }, 500);
+            }, 3000);
+        }
+
+        function goToAscend() {
+            window.location.href = "ascend.html";
+        }
+    </script>
+</body>
+</html>

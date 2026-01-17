@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lore Book: Unbound Choice Ending</title>
+  
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Pirata+One&family=Inter:wght@300;400&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --choice-gold: #D4AF37;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'EB Garamond', serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .font-cinzel-dec { font-family: 'Cinzel Decorative', cursive; }
+        .font-pirata { font-family: 'Pirata One', system-ui; }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+
+        /* Book texture overlay */
+        .paper-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.12;
+            background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            z-index: 100;
+        }
+
+        /* Buttons */
+        .view-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            border: 1px solid white;
+            z-index: 10;
+        }
+
+        .view-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            transform: scaleY(0);
+            transform-origin: bottom;
+            transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: -1;
+        }
+
+        .view-btn:hover {
+            color: black;
+        }
+
+        .view-btn:hover::after {
+            transform: scaleY(1);
+        }
+
+        /* Final Return Button */
+        .return-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            border: 1px solid var(--choice-gold);
+            color: var(--choice-gold);
+        }
+
+        .return-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--choice-gold);
+            transform: scaleY(0);
+            transform-origin: bottom;
+            transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: -1;
+        }
+
+        .return-btn:hover {
+            color: black;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .return-btn:hover::after {
+            transform: scaleY(1);
+        }
+
+        /* Decorative borders */
+        .book-border {
+            position: fixed;
+            inset: 2rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #222;
+        }
+
+        #prefaceSection {
+            display: none;
+        }
+
+        /* Preface styling */
+        .preface-container {
+            max-width: 650px;
+            margin: 0 auto;
+            text-align: justify;
+            line-height: 1.8;
+            font-size: 1.2rem;
+        }
+
+        /* Instruction Section Styling */
+        .instruction-box {
+            border-top: 1px solid rgba(212, 175, 55, 0.2);
+            padding-top: 4rem;
+            margin-top: 6rem;
+            width: 100%;
+        }
+
+        .instruction-item {
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+
+        .instruction-item:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    
+    <div class="paper-overlay"></div>
+    <div class="book-border opacity-0" id="mainBorder"></div>
+
+    <!-- Intro Landing Page -->
+    <div id="introPage" class="flex flex-col items-center justify-center min-h-screen">
+        <main class="text-center px-4 max-w-5xl relative z-20">
+            <h1 id="mainTitle" class="font-cinzel-dec text-6xl md:text-8xl lg:text-[10rem] mb-12 leading-none select-none opacity-0 tracking-tighter">
+                LORE BOOK
+            </h1>
+
+            <div class="mt-8 opacity-0" id="actionArea">
+                <button id="viewBookBtn" class="view-btn font-cinzel text-xs tracking-[0.4em] uppercase py-5 px-14">
+                    View Book
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Preface Narrative Section (Final Content) -->
+    <div id="prefaceSection" class="min-h-screen flex items-center justify-center py-20 px-6">
+        <div class="preface-container relative z-20 opacity-0" id="prefaceContent">
+            <div class="mb-12 text-center">
+                <span class="font-cinzel tracking-[0.5em] text-sm text-white/40 uppercase">The Opening Leaf</span>
+            </div>
+            
+            <div class="space-y-8">
+                <p>At the beginning, the Sun, the Moon, and the Earth existed as equals, three bodies of the same scale, held apart by the Triarch. The Triarch was not a god, nor a ruler. It was a binding law: three unseen branches ensuring no celestial body could outweigh the others.</p>
+                
+                <p>For an age beyond memory, this order endured. Light was measured. Motion was restrained. The world was stable, unchanging, unquestioned.</p>
+                
+                <p class="text-[#D4AF37] font-bold text-center py-2">Then you interfered.</p>
+
+                <p>Seeking to understand what lay beyond perfect balance, you tested the Triarch’s hold. One branch fractured. Distance loosened. Energy escaped its paths. This moment became known as Celestfall, not the fall of the sky, but the release of chaos into a world that had never known it.</p>
+                
+                <p>The Sun dimmed. The Moon drifted. The Earth began to carry more than it was designed to bear.</p>
+                
+                <p>Now, the Triarch remains broken, watching, waiting.</p>
+                
+                <p class="text-center font-cinzel tracking-widest text-sm pt-6">AND YOU REMAIN AS WELL, STANDING IN THE AFTERMATH OF YOUR CHOICE.</p>
+                
+                <p class="italic text-center text-lg pt-4">What comes next is not about fixing the past.</p>
+                
+                <p class="text-center text-xl font-cinzel tracking-tighter uppercase">It is about deciding whether balance should be restored…</p>
+                
+                <p class="text-center text-2xl font-pirata tracking-[0.2em] text-[#D4AF37] uppercase">Or forever rewritten.</p>
+            </div>
+
+            <!-- Instruction Area: The Way of Ritual -->
+            <div class="instruction-box">
+                <div class="mb-8 text-center">
+                    <h3 class="font-cinzel text-[#D4AF37] text-xs tracking-[0.4em] uppercase">Rite of Interaction</h3>
+                </div>
+                <div class="space-y-6 font-inter font-light text-sm tracking-wide text-white/70">
+                    <div class="instruction-item flex items-start gap-4">
+                        <span class="text-[#D4AF37] font-cinzel mt-1">I.</span>
+                        <p>For the most immersive experience, it is highly recommended to engage this ritual in <span class="text-white font-medium">Full Screen</span> mode (F11).</p>
+                    </div>
+                    <div class="instruction-item flex items-start gap-4">
+                        <span class="text-[#D4AF37] font-cinzel mt-1">II.</span>
+                        <p>Patience is a virtue of the ancient ones. <span class="text-white font-medium">Read every word</span> carefully; the path to the ending is hidden within the text itself.</p>
+                    </div>
+                    <div class="instruction-item flex items-start gap-4">
+                        <span class="text-[#D4AF37] font-cinzel mt-1">III.</span>
+                        <p>When the prompt appears, you must <span class="text-white font-medium">manually type</span> your intent. The keywords are often found in the descriptions above the input.</p>
+                    </div>
+                    <div class="instruction-item flex items-start gap-4">
+                        <span class="text-[#D4AF37] font-cinzel mt-1">IV.</span>
+                        <p>Turn your <span class="text-white font-medium">volume up</span> (if available) and minimize all external distractions. The void requires your total attention.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Area at the Bottom of the Text -->
+            <div class="mt-20 mb-20 flex flex-col gap-6 items-center">
+                <button class="return-btn font-cinzel text-xs tracking-[0.3em] uppercase py-5 px-12 z-20" onclick="window.location.href='ascend.html'">
+                    START THE PROPHECY
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        window.onload = () => {
+            const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+
+            // Landing Intro
+            tl.to("#mainBorder", { opacity: 1, duration: 2.5 })
+              .to("#mainTitle", { opacity: 1, y: 0, duration: 2, startAt: { y: 60 } }, "-=1.5")
+              .to("#actionArea", { opacity: 1, y: 0, duration: 1.5, startAt: { y: 20 } }, "-=1");
+
+            // View Book Button Logic
+            document.getElementById('viewBookBtn').addEventListener('click', () => {
+                const prefaceTl = gsap.timeline();
+                prefaceTl.to("#introPage", { 
+                    opacity: 0, 
+                    scale: 1.05, 
+                    duration: 1.2, 
+                    ease: "power2.inOut", 
+                    onComplete: () => {
+                        document.getElementById('introPage').style.display = 'none';
+                        document.getElementById('prefaceSection').style.display = 'flex';
+                        window.scrollTo(0, 0);
+                    }
+                })
+                .to("#prefaceContent", { opacity: 1, y: 0, duration: 2, startAt: { y: 30 }, ease: "power3.out" });
+                
+                gsap.to("#mainBorder", { inset: "1.5rem", opacity: 0.1, duration: 2 });
+            });
+
+            // Subtle Parallax
+            document.addEventListener("mousemove", (e) => {
+                const intro = document.getElementById('introPage');
+                if (intro && intro.style.display !== 'none') {
+                    const x = (e.clientX - window.innerWidth / 2) / 150;
+                    const y = (e.clientY - window.innerHeight / 2) / 150;
+                    gsap.to("#mainTitle", { x: x, y: y, duration: 2, ease: "power1.out" });
+                }
+            });
+        };
+    </script>
+</body>
+</html>

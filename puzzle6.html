@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celestfall: The Triarch Cipher</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=JetBrains+Mono:wght@300;500&family=IM+Fell+English+SC&display=swap');
+
+        :root {
+            --bg-color: #050505;
+            --card-bg: #0a0a0a;
+            --torch-size: 200px;
+            --torch-glow: rgba(255, 240, 150, 0.3);
+            --torch-inner: rgba(255, 255, 200, 0.1);
+            --trail-color: #ffd700;
+            --mystic-white: #ffffff;
+            --magic-font: 'IM Fell English SC', serif;
+        }
+
+        /* Hide scrollbar */
+        *::-webkit-scrollbar { display: none; }
+        * { -ms-overflow-style: none; scrollbar-width: none; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            font-family: 'JetBrains Mono', monospace;
+            cursor: none; 
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: background-color 2s ease;
+        }
+
+        /* --- Cinematic Animations --- */
+        @keyframes cinematicFade {
+            0% { opacity: 0; transform: scale(0.98); filter: blur(8px); }
+            20% { opacity: 1; transform: scale(1); filter: blur(0px); }
+            80% { opacity: 1; transform: scale(1.01); filter: blur(0px); }
+            100% { opacity: 0; transform: scale(1.03); filter: blur(12px); }
+        }
+
+        @keyframes simpleFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* --- Overlays Shared Styles --- */
+        .fullscreen-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            pointer-events: none;
+        }
+
+        #intro-overlay { background: #000; pointer-events: all; }
+        #outro-container { background: #fff; z-index: 10002; display: none; flex-direction: column; pointer-events: all; }
+        
+        #loop-container { 
+            background: #fff; 
+            z-index: 10005; 
+            display: none; 
+            flex-direction: column; 
+            pointer-events: all; 
+            color: #000; 
+            text-align: center; 
+            opacity: 0;
+            cursor: default;
+        }
+
+        .prophecy-title { 
+            font-size: 2.5rem; 
+            letter-spacing: 0.4rem; 
+            margin-bottom: 15px; 
+            font-family: var(--magic-font); 
+            font-weight: 700;
+        }
+        
+        .prophecy-sub { 
+            font-size: 1rem; 
+            max-width: 500px; 
+            opacity: 0.9; 
+            line-height: 1.6; 
+            margin-bottom: 30px; 
+            font-family: 'JetBrains Mono', monospace;
+            padding: 0 20px;
+        }
+
+        .loop-btn {
+            background: #000;
+            border: 1px solid #000;
+            color: #fff;
+            padding: 10px 30px;
+            font-family: 'Cinzel', serif;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+        .loop-btn:hover { background: transparent; color: #000; }
+
+        .movie-text {
+            position: absolute;
+            font-family: var(--magic-font);
+            font-size: 2.2rem;
+            letter-spacing: 0.2rem;
+            text-align: center;
+            opacity: 0;
+            width: 80%;
+            max-width: 1000px;
+        }
+
+        .intro-text { color: var(--mystic-white); text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+        .outro-text { color: #000; font-size: 1.8rem; line-height: 1.6; }
+
+        #blinding-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            z-index: 10001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .content-container {
+            opacity: 0;
+            transition: opacity 2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            padding: 60px 0;
+        }
+
+        #torch {
+            position: fixed;
+            width: var(--torch-size);
+            height: var(--torch-size);
+            background: radial-gradient(
+                circle, 
+                var(--torch-glow) 0%, 
+                var(--torch-inner) 30%, 
+                rgba(255, 230, 100, 0.05) 60%,
+                transparent 85%
+            );
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            mix-blend-mode: plus-lighter;
+            will-change: transform;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .trail-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            color: var(--trail-color);
+            font-size: 14px;
+            font-weight: 500;
+            filter: drop-shadow(0 0 8px var(--trail-color));
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            user-select: none;
+        }
+
+        .puzzle-grid {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            max-width: 1400px;
+            width: 95%;
+            margin-bottom: 50px;
+        }
+
+        .card {
+            position: relative;
+            padding: 40px 20px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 215, 0, 0.05);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            text-align: center;
+            flex: 1;
+            min-width: 250px;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .card-label {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 215, 0, 0.15);
+            font-size: 0.7rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .text-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px 6px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .word {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.012); 
+            transition: transform 0.2s ease, color 0.2s ease, text-shadow 0.2s ease;
+            text-transform: uppercase;
+            line-height: 1.4;
+        }
+
+        .solver-panel {
+            width: 650px;
+            max-width: 90%;
+            background: #0a0a0a;
+            padding: 35px;
+            border-radius: 15px;
+            border: 1px solid #1a1a1a;
+            z-index: 20;
+            text-align: center;
+            margin-bottom: 120px;
+            position: relative;
+        }
+
+        .solver-hint {
+            position: absolute;
+            top: -45px;
+            left: 0;
+            width: 100%;
+            font-family: var(--magic-font);
+            font-size: 0.75rem;
+            color: rgba(255, 215, 0, 0.3);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0;
+            transition: opacity 1s ease;
+            pointer-events: none;
+        }
+
+        .solver-panel:hover .solver-hint {
+            opacity: 1;
+        }
+
+        .solver-title {
+            color: #ffd700;
+            font-size: 0.8rem;
+            margin-bottom: 25px;
+            letter-spacing: 3px;
+            opacity: 0.6;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .word-input {
+            background: #000;
+            border: 1px solid #222;
+            color: #fff;
+            padding: 12px;
+            width: 110px;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            outline: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .word-input:focus { border-color: #ffd700; box-shadow: 0 0 10px rgba(255, 215, 0, 0.2); }
+
+        .submit-btn {
+            margin-top: 25px;
+            background: transparent;
+            color: #ffd700;
+            border: 1px solid #ffd700;
+            padding: 12px 40px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover { background: #ffd700; color: #000; }
+
+        .status-message {
+            margin-top: 20px;
+            font-size: 0.75rem;
+            height: 20px;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="blinding-overlay"></div>
+
+    <div id="loop-container" class="fullscreen-overlay">
+        <div class="prophecy-title">PROPHECY VI COMPLETED</div>
+        <div class="prophecy-sub">
+            The script of the elders has been fulfilled, yet every ending is but a masked beginning. 
+            The cycle of the Triarch demands that what is restored must once again be forgotten, 
+            to be found by the one who walks the path of shadows.
+        </div>
+        <button class="loop-btn" onclick="goToAscend()">Finale</button>
+    </div>
+
+    <div id="outro-container" class="fullscreen-overlay">
+        <div class="movie-text outro-text" id="outro-1">THE SUN HAS BEEN IGNITED. IT BURNS ONCE MORE ALIVE, FIERCE, AND WARM.</div>
+        <div class="movie-text outro-text" id="outro-2">BUT IT DOES NOT MOVE. IT HANGS FROZEN IN AN ETERNAL NOON.</div>
+        <div class="movie-text outro-text" id="outro-3">THE MOON BLED ITS ESSENCE, BECOMING A WITHERED SHARD SMALLER THAN THE EARTH.</div>
+        <div class="movie-text outro-text" id="outro-4">THE EARTH SHRANK BENEATH THE SUN'S HUNGRY GRAVITY.</div>
+        <div class="movie-text outro-text" id="outro-5">ORBIT IS NO MORE. THE FALLEN DRIFT TOWARD THE CENTER.</div>
+        <div class="movie-text outro-text" id="outro-6" style="color:#8b0000; font-size: 2.5rem;">WE HAVE ONLY CREATED ANOTHER CHAOS.</div>
+    </div>
+
+    <div id="intro-overlay" class="fullscreen-overlay">
+        <div class="movie-text intro-text" id="line-1">IN THE AGE BEFORE THE SILENCE</div>
+        <div class="movie-text intro-text" id="line-2">THE TRIARCH RULED CELESTFALL</div>
+        <div class="movie-text intro-text" id="line-3">NOW, ONLY ASH REMAINS</div>
+        <div class="movie-text intro-text" id="line-4">INVOKE THE LIGHT TO RESTORE BALANCE</div>
+    </div>
+
+    <div class="content-container" id="main-content">
+        <div id="torch"></div>
+
+        <div class="puzzle-grid">
+            <div class="card"><div class="card-label">The Sun</div><div class="text-container" id="card-0"></div></div>
+            <div class="card"><div class="card-label">The Moon</div><div class="text-container" id="card-1"></div></div>
+            <div class="card"><div class="card-label">The Earth</div><div class="text-container" id="card-2"></div></div>
+            <div class="card"><div class="card-label">Celestfall</div><div class="text-container" id="card-3"></div></div>
+        </div>
+
+        <div class="solver-panel">
+            <div class="solver-hint">"Bring the light to the vessels... find the words that glow in different hues."</div>
+            <div class="solver-title">RESTORE THE TRIARCH BALANCE</div>
+            <div class="input-group">
+                <input type="text" class="word-input" placeholder="?">
+                <input type="text" class="word-input" placeholder="?">
+                <input type="text" class="word-input" placeholder="?">
+                <input type="text" class="word-input" placeholder="?">
+            </div>
+            <button class="submit-btn" onclick="checkSolution()">Invoke</button>
+            <div class="status-message" id="status-text"></div>
+        </div>
+    </div>
+
+    <script>
+        const torchElement = document.getElementById('torch');
+        const mainContent = document.getElementById('main-content');
+        const introOverlay = document.getElementById('intro-overlay');
+        const blindingOverlay = document.getElementById('blinding-overlay');
+        const outroContainer = document.getElementById('outro-container');
+        const loopContainer = document.getElementById('loop-container');
+        
+        const MAGIC_WORD_SEQUENCE = "SOL";
+        let currentSequenceIndex = 0;
+        let lastTrailGenerationTimestamp = 0;
+        const TRAIL_GENERATION_THROTTLE_MS = 50; 
+        let isIntroFinished = false;
+
+        function savePuzzle6Progress() {
+            localStorage.setItem("prophecy6_complete", "true");
+        }
+
+        async function runIntroSequence() {
+            isIntroFinished = false;
+            document.body.style.cursor = "none";
+            introOverlay.style.display = "flex";
+            introOverlay.style.opacity = "1";
+            
+            const lines = ["line-1", "line-2", "line-3", "line-4"];
+            for (const id of lines) {
+                const element = document.getElementById(id);
+                element.style.animation = `cinematicFade 3500ms forwards`;
+                await new Promise(r => setTimeout(r, 3700));
+            }
+            
+            introOverlay.style.transition = "opacity 2s ease";
+            introOverlay.style.opacity = "0";
+            setTimeout(() => {
+                introOverlay.style.display = "none";
+                mainContent.style.opacity = "1";
+                torchElement.style.opacity = "1";
+                isIntroFinished = true;
+                document.body.style.overflowY = "auto";
+            }, 2000);
+        }
+
+        const LORE_DATA = [
+            { label: "The Sun", text: "Before the silence the first spark did IGNITE the void where the high king sat in golden brilliance.", keyWord: "IGNITE", color: "#ffaa00" },
+            { label: "The Moon", text: "Through the silvered veil of the pale sister THE cold winds of memory whisper of a broken crown.", keyWord: "THE", color: "#aaccff" },
+            { label: "The Earth", text: "Deep within the roots of old stone lies the FALLEN heart of the titan mourning the lost equilibrium.", keyWord: "FALLEN", color: "#88ffaa" },
+            { label: "Celestfall", text: "Where the skies met the soil in a final embrace the TRIARCH shattered leaving the world to wither.", keyWord: "TRIARCH", color: "#ff5588" }
+        ];
+
+        LORE_DATA.forEach((data, cardIndex) => {
+            const container = document.getElementById(`card-${cardIndex}`);
+            data.text.split(' ').forEach(wordText => {
+                const wordSpan = document.createElement('span');
+                wordSpan.textContent = wordText;
+                wordSpan.className = 'word';
+                if (wordText === data.keyWord) {
+                    wordSpan.dataset.isKey = "true";
+                    wordSpan.dataset.keyColor = data.color;
+                }
+                container.appendChild(wordSpan);
+            });
+        });
+
+        const allWords = document.querySelectorAll('.word');
+
+        function spawnTrailParticle(coordinateX, coordinateY) {
+            const currentTimestamp = Date.now();
+            if (currentTimestamp - lastTrailGenerationTimestamp < TRAIL_GENERATION_THROTTLE_MS) return;
+            lastTrailGenerationTimestamp = currentTimestamp;
+
+            const particleElement = document.createElement('div');
+            particleElement.className = 'trail-particle';
+            particleElement.textContent = MAGIC_WORD_SEQUENCE[currentSequenceIndex];
+            particleElement.style.left = coordinateX + 'px';
+            particleElement.style.top = coordinateY + 'px';
+            document.body.appendChild(particleElement);
+            currentSequenceIndex = (currentSequenceIndex + 1) % MAGIC_WORD_SEQUENCE.length;
+
+            requestAnimationFrame(() => {
+                particleElement.style.opacity = '0.7';
+                particleElement.style.transform = 'translate(-50%, -150%) scale(1.2)';
+            });
+            setTimeout(() => {
+                particleElement.style.opacity = '0';
+                setTimeout(() => particleElement.remove(), 800);
+            }, 400);
+        }
+
+        window.addEventListener('mousemove', (event) => {
+            if (!isIntroFinished) return;
+            const cursorX = event.clientX;
+            const viewportY = event.clientY;
+            
+            torchElement.style.left = cursorX + 'px';
+            torchElement.style.top = viewportY + 'px';
+            spawnTrailParticle(cursorX, viewportY);
+
+            allWords.forEach(wordNode => {
+                const boundaryRect = wordNode.getBoundingClientRect();
+                const wordCenterX = boundaryRect.left + boundaryRect.width / 2;
+                const wordCenterY = boundaryRect.top + boundaryRect.height / 2;
+                const dist = Math.sqrt(Math.pow(cursorX - wordCenterX, 2) + Math.pow(viewportY - wordCenterY, 2));
+                const radius = 130;
+
+                if (dist < radius) {
+                    const intensity = 1 - (dist / radius);
+                    const color = wordNode.dataset.isKey === "true" ? wordNode.dataset.keyColor : "#ffffff";
+                    wordNode.style.color = color;
+                    wordNode.style.textShadow = `0 0 5px #fff, 0 0 10px ${color}`;
+                    wordNode.style.transform = `scale(${1 + (0.12 * intensity)})`;
+                    wordNode.style.opacity = "1";
+                } else {
+                    wordNode.style.color = ''; wordNode.style.textShadow = ''; wordNode.style.transform = ''; wordNode.style.opacity = '';
+                }
+            });
+        });
+
+        async function runOutroSequence() {
+            outroContainer.style.display = 'flex';
+            const lines = ["outro-1", "outro-2", "outro-3", "outro-4", "outro-5", "outro-6"];
+            
+            for (const id of lines) {
+                const element = document.getElementById(id);
+                element.style.animation = `cinematicFade 4500ms forwards`;
+                await new Promise(r => setTimeout(r, 4700));
+            }
+
+            outroContainer.style.transition = "opacity 2s ease"; 
+            outroContainer.style.opacity = "0";
+            setTimeout(() => {
+                outroContainer.style.display = "none";
+                loopContainer.style.display = "flex";
+                document.body.style.cursor = "default";
+                loopContainer.style.animation = "simpleFadeIn 800ms forwards";
+            }, 2000);
+        }
+
+        function checkSolution() {
+            const wordInputs = document.querySelectorAll('.word-input');
+            const statusMessage = document.getElementById('status-text');
+            let isCorrect = true;
+
+            wordInputs.forEach((input, index) => {
+                if (input.value.toUpperCase().trim() !== LORE_DATA[index].keyWord) {
+                    isCorrect = false;
+                }
+            });
+
+            if (isCorrect) {
+                savePuzzle6Progress();
+                statusMessage.style.color = "#ffd700";
+                statusMessage.textContent = "THE SUN REIGNITES. THE TRIARCH AWAKENS.";
+                
+                // --- 4 SECOND DELAY BEFORE SCREEN SHIFT ---
+                setTimeout(() => {
+                    blindingOverlay.style.opacity = "1";
+                    document.body.style.backgroundColor = "white";
+                    document.body.style.overflow = "hidden"; 
+                    window.scrollTo(0,0);
+                    setTimeout(() => {
+                        runOutroSequence();
+                    }, 3000);
+                }, 4000); // Trigger blinding shift 4 seconds after "Invoke"
+
+            } else {
+                statusMessage.style.color = "#ff4444";
+                statusMessage.textContent = "THE DARKNESS REMAINS. THE INCANTATION IS FLAWED.";
+                setTimeout(() => { statusMessage.textContent = ""; }, 3000);
+            }
+        }
+
+        function goToAscend() {
+            document.body.style.transition = "opacity 1.2s ease";
+            document.body.style.opacity = "0";
+            setTimeout(() => {
+                window.location.href = "ascend.html";
+            }, 1200);
+        }
+
+        window.onload = runIntroSequence;
+    </script>
+</body>
+</html>

@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Astro-Mechanicus: The Celestial Lock</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Quicksand:wght@300;500&display=swap');
+
+        :root {
+            --gold: #ffcf4d;
+            --gold-glow: rgba(255, 207, 77, 0.4);
+            --void: #020205;
+            --magic-blue: #4de6ff;
+            --magic-purple: #a855f7;
+        }
+
+        body {
+            background-color: var(--void);
+            background: radial-gradient(circle at center, #0a0a25 0%, #020205 100%);
+            color: #e2e8f0;
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            touch-action: none;
+            padding: 2vh 0;
+        }
+
+        .ancient-font { font-family: 'Cinzel Decorative', cursive; }
+
+        #canvas-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+        }
+
+        /* Magical Background Elements */
+        .magic-aura {
+            position: fixed;
+            width: 100vmax;
+            height: 100vmax;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.05) 0%, transparent 70%);
+            z-index: -1;
+            animation: pulseAura 15s infinite alternate ease-in-out;
+        }
+
+        @keyframes pulseAura {
+            0% { transform: translate(-10%, -10%) scale(1); }
+            100% { transform: translate(10%, 10%) scale(1.2); opacity: 0.5; }
+        }
+
+        /* Top HUD */
+        #hud-top {
+            text-align: center;
+            z-index: 100;
+            pointer-events: none;
+            width: 100%;
+            padding: 30px;
+        }
+
+        .constellation {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .node {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 1s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        .node.active {
+            background: var(--gold);
+            box-shadow: 0 0 20px var(--gold), 0 0 10px white;
+            transform: scale(1.4);
+            border-color: white;
+        }
+
+        #status-msg {
+            font-size: clamp(1.2rem, 5vw, 1.8rem);
+            letter-spacing: 0.4em;
+            color: var(--gold);
+            text-shadow: 0 0 20px var(--gold-glow), 0 0 5px rgba(255,255,255,0.3);
+            margin-bottom: 4px;
+        }
+
+        .sub-header {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6em;
+            color: rgba(255, 207, 77, 0.6);
+            text-shadow: 0 0 10px var(--gold-glow);
+            animation: pulseText 3s infinite ease-in-out;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.4; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        /* The Clockwork System */
+        .system-wrapper {
+            position: relative;
+            width: 90vmin;
+            height: 90vmin;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1200px;
+        }
+
+        .sacred-geometry {
+            position: absolute;
+            width: 90%;
+            height: 90%;
+            border: 1px double rgba(255, 207, 77, 0.1);
+            border-radius: 50%;
+            animation: rotateGeometry 60s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotateGeometry { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .orbit-ring {
+            position: absolute;
+            border: 1px solid rgba(255, 207, 77, 0.05);
+            border-radius: 50%;
+            pointer-events: none;
+            transition: all 0.8s ease;
+        }
+
+        .orbit-ring.available { border-color: rgba(77, 230, 255, 0.15); }
+        .orbit-ring.active {
+            border-color: var(--gold);
+            box-shadow: 0 0 30px var(--gold-glow);
+            border-width: 1px;
+        }
+
+        /* Hollow Alignment Circles */
+        .alignment-well {
+            position: absolute;
+            width: 4.5vmin;
+            height: 4.5vmin;
+            border: 1.5px solid rgba(255, 207, 77, 0.5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        .alignment-well.visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .alignment-well::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 207, 77, 0.2);
+            animation: pulseWell 2s infinite;
+        }
+
+        @keyframes pulseWell {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+
+        .planet {
+            position: absolute;
+            width: 4vmin;
+            height: 4vmin;
+            border-radius: 50%;
+            cursor: not-allowed;
+            z-index: 50;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 15px currentColor;
+            opacity: 0.2;
+            filter: grayscale(1) blur(1px);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .planet.interactable {
+            cursor: grab;
+            opacity: 1;
+            filter: grayscale(0) blur(0);
+        }
+
+        .planet.locked {
+            border: 2px solid white;
+            opacity: 1;
+            filter: grayscale(0) brightness(1.5);
+            animation: magicGlow 2s infinite alternate;
+        }
+
+        @keyframes magicGlow {
+            0% { box-shadow: 0 0 10px white, 0 0 20px currentColor; transform: translate(-50%, -50%) scale(1); }
+            100% { box-shadow: 0 0 20px white, 0 0 50px currentColor; transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        /* Central Lock */
+        #lock-core {
+            width: 14vmin;
+            height: 14vmin;
+            background: radial-gradient(circle at 30% 30%, #fff, var(--gold), #805b00);
+            border-radius: 50%;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 60px rgba(0,0,0,0.9), 0 0 20px var(--gold-glow);
+            cursor: pointer;
+            transition: 1s transform;
+        }
+
+        #lock-core.active {
+            box-shadow: 0 0 100px var(--gold-glow), 0 0 40px #fff;
+            transform: scale(1.1) rotate(360deg);
+        }
+
+        /* Puzzle Modal */
+        #puzzle-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,3,0.9);
+            backdrop-filter: blur(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.5s opacity;
+        }
+
+        #puzzle-overlay.active { opacity: 1; pointer-events: all; }
+
+        .puzzle-card {
+            background: linear-gradient(145deg, #0d0d1a, #05050a);
+            border: 1px solid var(--gold);
+            padding: 50px 40px;
+            border-radius: 30px;
+            text-align: center;
+            width: 90%;
+            max-width: 420px;
+            position: relative;
+            box-shadow: 0 0 100px rgba(0,0,0,1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1px solid rgba(255,207,77,0.2);
+            transition: 0.3s all;
+        }
+
+        .close-btn:hover {
+            background: var(--gold);
+            color: black;
+            transform: rotate(90deg);
+        }
+
+        .trial-btn {
+            margin-top: 30px;
+            padding: 14px 40px;
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            font-size: 0.85rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+            opacity: 0.8;
+        }
+
+        .trial-btn:hover {
+            background: var(--gold);
+            color: black;
+            opacity: 1;
+            box-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        /* Mystic Popup Addition */
+        #alignment-popup {
+            position: fixed;
+            top: 15%;
+            left: 50%;
+            transform: translate(-50%, -100%);
+            background: rgba(5, 5, 15, 0.9);
+            border: 1px solid var(--gold);
+            padding: 1.5rem 3rem;
+            text-align: center;
+            z-index: 2000;
+            pointer-events: none;
+            opacity: 0;
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8), 0 0 20px var(--gold-glow);
+        }
+
+        /* Bottom Status */
+        #hud-bottom {
+            width: 100%;
+            text-align: center;
+            padding-bottom: 5vh;
+            pointer-events: none;
+        }
+        
+
+        #lock-core.final-ready {
+    box-shadow:
+        0 0 40px white,
+        0 0 80px var(--gold),
+        0 0 120px var(--gold-glow);
+}
+
+
+
+
+
+           
+        #whisper-tip {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5em;
+            color: var(--gold);
+            opacity: 0;
+            transition: 0.8s opacity;
+            text-shadow: 0 0 15px var(--gold);
+        }
+
+        .success-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, white 0%, var(--gold) 100%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: 2s opacity;
+        }
+
+
+   /*  RETURNED FROM FINALE STATES  */
+
+body.return-triarch {
+    background:
+        radial-gradient(circle at center, #f3efe4 0%, #cfc6a8 100%);
+    color: #1a1a1a;
+}
+
+body.return-choice {
+    background:
+        radial-gradient(circle at center, #030305 0%, #000000 100%);
+    color: #e5e5e5;
+}
+
+/*  BOTTOM UNLOCK BUTTON  */
+#post-finale-btn {
+    position: fixed;
+    bottom: 5vh;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 14px 70px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    background: transparent;
+    font-family: 'Cinzel Decorative', cursive;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.4s ease;
+    z-index: 5000;
+}
+
+#post-finale-btn:hover {
+    background: var(--gold);
+    color: black;
+    box-shadow:
+        0 0 25px var(--gold),
+        0 0 60px var(--gold-glow);
+    transform: translateX(-50%) scale(1.06);
+}
+
+
+
+
+/* DEV TEST PANEL */
+#dev-panel {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 999999;
+    display: flex;
+    gap: 10px;
+    opacity: 0.25;
+    transition: opacity 0.3s;
+}
+
+#dev-panel:hover {
+    opacity: 1;
+}
+
+#dev-panel button {
+    background: #000;
+    border: 1px solid #ffcf4d;
+    color: #ffcf4d;
+    font-size: 10px;
+    padding: 6px 12px;
+    cursor: pointer;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+#dev-panel button:hover {
+    background: #ffcf4d;
+    color: #000;
+    box-shadow: 0 0 10px rgba(255, 207, 77, 0.6);
+}
+
+
+
+
+/* FINAL INSTRUCTION ABOVE CONTINUE */
+#final-instruction {
+    position: fixed;
+    bottom: 140px; /* safely above button */
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 5000;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.final-line {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 0.9rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 6px;
+    text-shadow: 0 0 10px rgba(255,255,255,0.25);
+}
+
+.final-line.emphasis {
+    font-size: 1.1rem;
+    color: var(--gold);
+    text-shadow:
+        0 0 12px var(--gold),
+        0 0 30px var(--gold-glow);
+}
+
+
+
+
+/* === CINEMATIC INTRO === */
+#cinematic-intro {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+}
+
+.intro-text-container {
+    max-width: 800px;
+    width: 100%;
+}
+
+.intro-line {
+    font-family: 'Cinzel Decorative', cursive;
+    color: #fff;
+    font-size: clamp(1.1rem, 4vw, 1.8rem);
+    letter-spacing: 0.15em;
+    line-height: 1.6;
+    opacity: 0;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    pointer-events: none;
+}
+
+
+
+/*  PLAY AGAIN BUTTON  */
+#play-again-btn {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+
+    padding: 10px 22px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+
+    opacity: 0;
+    pointer-events: none;
+    cursor: pointer;
+    z-index: 6000;
+
+    transition: all 0.4s ease;
+}
+
+#play-again-btn:hover {
+    background: var(--gold);
+    color: black;
+    box-shadow:
+        0 0 15px var(--gold),
+        0 0 40px var(--gold-glow);
+    transform: scale(1.05);
+}
+
+
+/*ORBIT INSTRUCTION */
+#orbit-instruction {
+    position: fixed;
+    right: 26px;
+    bottom: 28px;
+
+    max-width: 240px;
+    text-align: right;
+
+    opacity: 1;
+    pointer-events: none;
+    z-index: 4000;
+
+    animation: instructionPulse 3.5s infinite ease-in-out;
+}
+
+.instruction-title {
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+
+    text-shadow:
+        0 0 12px var(--gold),
+        0 0 28px var(--gold-glow),
+        0 0 50px rgba(255, 207, 77, 0.5);
+}
+
+.instruction-text {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    line-height: 1.8;
+    color: #ffffff;
+
+    text-shadow:
+        0 0 12px rgba(255,255,255,0.7),
+        0 0 25px rgba(255,255,255,0.4),
+        0 0 40px rgba(255, 207, 77, 0.3);
+}
+
+@keyframes instructionPulse {
+    0%   { opacity: 0.85; }
+    50%  { opacity: 1; }
+    100% { opacity: 0.85; }
+}
+
+#lock-instruction {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 5000;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.lock-hint-main {
+    font-size: 0.65rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 6px;
+}
+
+.lock-hint-sub {
+    font-size: 0.9rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-shadow:
+        0 0 12px var(--gold),
+        0 0 30px var(--gold-glow);
+    animation: lockPulse 2.5s infinite ease-in-out;
+}
+
+@keyframes lockPulse {
+    0%   { opacity: 0.75; transform: scale(0.98); }
+    50%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0.75; transform: scale(0.98); }
+}
+
+
+
+
+
+    </style>
+</head>
+
+
+<div id="final-instruction">
+    <p class="final-line">The seal is complete.</p>
+    <p class="final-line emphasis">Proceed beyond the lock.</p>
+</div>
+
+<!-- PLAY AGAIN BUTTON -->
+<button id="play-again-btn" onclick="playAgain()">
+    PLAY AGAIN
+</button>
+
+
+<button id="post-finale-btn" onclick="continueBeyondReturn()">
+    CONTINUE
+</button>
+
+
+<!-- ORBIT INSTRUCTION -->
+<div id="orbit-instruction" class="ancient-font">
+    <p class="instruction-title">ORBITAL GUIDANCE</p>
+    <p class="instruction-text">
+        Drag the celestial bodies<br>
+        along their orbits.<br>
+        Align them to fulfill<br>
+        the Prophecies.
+    </p>
+</div>
+
+
+
+<div id="lock-instruction" class="ancient-font">
+    <p class="lock-hint-main">THE MECHANISM IS COMPLETE</p>
+    <p class="lock-hint-sub">TOUCH THE GOLDEN LOCK</p>
+</div>
+
+
+
+
+
+<body>
+
+
+
+
+
+<!-- Cinematic Intro -->
+<div id="cinematic-intro">
+    <div class="intro-text-container">
+        <div class="intro-line">The heavens are not broken.</div>
+        <div class="intro-line">They are held.</div>
+        <div class="intro-line">The Sun, the Moon, and the Earth move as equals,</div>
+        <div class="intro-line">bound by a balance that does not ask to be questioned.</div>
+        <div class="intro-line">The Triarch keeps distance where desire would close it.</div>
+        <div class="intro-line">Motion is measured.</div>
+        <div class="intro-line">Light is rationed.</div>
+        <div class="intro-line">Nothing drifts without permission.</div>
+        <div class="intro-line">You have been brought here</div>
+        <div class="intro-line">not to act—</div>
+        <div class="intro-line">but to observe.</div>
+        <div class="intro-line">Yet observation changes what is observed.</div>
+        <div class="intro-line">Even a thought can strain a perfect system.</div>
+        <div class="intro-line">The sky will not fall today.</div>
+        <div class="intro-line">But it remembers every touch.</div>
+        <div class="intro-line">Walk carefully.</div>
+        <div class="intro-line">The orbit you disturb</div>
+        <div class="intro-line">will remember you.</div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+    <div class="magic-aura"></div>
+    <canvas id="canvas-bg"></canvas>
+
+    <div id="alignment-popup">
+        <h2 class="ancient-font text-amber-500 text-xl tracking-widest mb-2">PROPHECY ALIGNED</h2>
+        <p class="text-white/70 text-sm italic">The Aether expands to the next orbit...</p>
+    </div>
+
+    <div id="hud-top">
+        <div class="constellation">
+            <div class="node"></div><div class="node"></div><div class="node"></div>
+            <div class="node"></div><div class="node"></div><div class="node"></div>
+            <div class="node"></div>
+        </div>
+        <h1 id="status-msg" class="ancient-font">CELESTIAL SEAL</h1>
+        <p class="sub-header ancient-font">Restore Ancient Harmony</p>
+    </div>
+
+    <div class="system-wrapper" id="main-wrapper">
+        <div class="sacred-geometry"></div>
+        <div id="system" class="w-full h-full relative flex items-center justify-center">
+            <div id="lock-core" onclick="handleCoreClick()">
+                <svg width="40%" height="40%" viewBox="0 0 24 24" fill="none" stroke="#332200" stroke-width="2.5">
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <div id="spell-gate" class="hidden absolute -bottom-24 w-60 opacity-0 transition-all">
+                    <input type="text" id="incantation" class="w-full bg-black/80 border border-gold p-3 text-gold text-center ancient-font rounded-xl" placeholder="INVOKE" oninput="validateIncantation(this)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="hud-bottom">
+        <div id="whisper-tip" class="ancient-font">The seal rejects incomplete harmony.</div>
+    </div>
+
+    <div id="puzzle-overlay">
+        <div class="puzzle-card">
+            <div class="close-btn" onclick="closePuzzle()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </div>
+            <h3 id="puzzle-title" class="ancient-font text-gold text-3xl mb-4">PROPHECY I</h3>
+            <p class="text-white/60 text-sm tracking-[0.2em] mb-4 italic">"The stars await your resonance..."</p>
+            <p class="text-white/30 text-[10px] uppercase tracking-[0.4em] mt-8">Harmonize the sequence</p>
+            <button class="trial-btn ancient-font" onclick="enterTrial()">Enter Trial</button>
+        </div>
+    </div>
+
+    <div id="success-screen" class="success-overlay text-black">
+        <h2 class="ancient-font text-8xl mb-12 tracking-[0.4em]">REVEALED</h2>
+        <button onclick="location.reload()" class="px-10 py-4 border-2 border-black text-sm uppercase tracking-widest hover:bg-black hover:text-white transition-all font-bold rounded-full">Restore Seal</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        const system = document.getElementById('system');
+        const puzzleOverlay = document.getElementById('puzzle-overlay');
+        const statusMsg = document.getElementById('status-msg');
+        const whisperTip = document.getElementById('whisper-tip');
+        const nodes = document.querySelectorAll('.node');
+        const puzzleTitle = document.getElementById('puzzle-title');
+
+        const romanNumerals = ["I", "II", "III", "IV", "V", "VI", "VII"];
+
+        let stars = [];
+        function initStars() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            stars = Array.from({length: 400}, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.2,
+                o: Math.random(),
+                v: Math.random() * 0.01 + 0.005,
+                c: Math.random() > 0.8 ? '#4de6ff' : '#fff'
+            }));
+        }
+        initStars();
+        window.onresize = initStars;
+
+        function draw() {
+            ctx.fillStyle = '#020205';
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+            stars.forEach(s => {
+                s.o += s.v;
+                if(s.o > 1 || s.o < 0) s.v *= -1;
+                ctx.globalAlpha = Math.max(0.1, s.o);
+                ctx.fillStyle = s.c;
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill();
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        const planetaryBodies = [
+            { r: 44, a: 0, ang: Math.random()*360, color: '#06b6d4' },
+            { r: 39, a: 315, ang: Math.random()*360, color: '#f43f5e' },
+            { r: 34, a: 225, ang: Math.random()*360, color: '#f97316' },
+            { r: 29, a: 135, ang: Math.random()*360, color: '#22c55e' },
+            { r: 24, a: 45, ang: Math.random()*360, color: '#a855f7' },
+            { r: 19, a: 300, ang: Math.random()*360, color: '#ff5f4d' },
+            { r: 14, a: 30, ang: Math.random()*360, color: '#4de6ff' }
+        ].map(p => ({ ...p, locked: false, solved: false }));
+
+        let activeIdx = null, dragging = false, solved = 0, currentPuz = null;
+
+        planetaryBodies.forEach((p, i) => {
+            const ring = document.createElement('div');
+            ring.className = 'orbit-ring';
+            ring.style.width = ring.style.height = `${p.r * 2}%`;
+            system.appendChild(ring);
+            p.ring = ring;
+
+            const well = document.createElement('div');
+            well.className = 'alignment-well';
+            const wellRad = p.a * (Math.PI / 180);
+            well.style.left = `${50 + Math.cos(wellRad) * p.r}%`;
+            well.style.top = `${50 + Math.sin(wellRad) * p.r}%`;
+            system.appendChild(well);
+            p.well = well;
+
+            const el = document.createElement('div');
+            el.className = 'planet';
+            el.style.backgroundColor = p.color;
+            el.style.color = p.color;
+            system.appendChild(el);
+            p.el = el;
+
+            const start = (e) => {
+
+            
+        const instruction = document.getElementById("orbit-instruction");
+if (instruction) instruction.style.opacity = "0";
+
+
+
+
+                if (currentPuz !== null || p.locked) return;
+                if (i === 0 || planetaryBodies[i - 1].solved) {
+                    dragging = true; activeIdx = i;
+                    p.ring.classList.add('active');
+                    p.well.classList.add('visible');
+                    gsap.to(p.el, { scale: 1.4, duration: 0.3 });
+                }
+            };
+            el.addEventListener('mousedown', start);
+            el.addEventListener('touchstart', (e) => { e.preventDefault(); start(e); });
+        });
+
+        //PROGRESSION LOGIC
+        // Checks localStorage and locks previously solved planets
+        function checkPersistence() {
+            let foundIncomplete = false;
+            planetaryBodies.forEach((p, i) => {
+                const isComplete = localStorage.getItem(`prophecy${i+1}_complete`) === 'true';
+                if (isComplete) {
+                    p.solved = true;
+                    p.locked = true;
+                    p.ang = p.a; // Align to goal
+                    p.el.classList.add('locked');
+                    p.well.classList.add('visible');
+                    nodes[i].classList.add('active');
+                    solved = i + 1;
+                } else if (!foundIncomplete) {
+                    // This is the current puzzle the user needs to drag
+                    foundIncomplete = true;
+                }
+            });
+            statusMsg.innerText = `RESONANCE: ${solved}/7`;
+          
+
+            if (solved > 0 && solved < 7) {
+    showUnlockPopup(solved);
+}
+
+if (solved >= 7) {
+    reveal();
+}
+
+        }
+
+        function showUnlockPopup(index) {
+    const popup = document.getElementById('alignment-popup');
+
+    popup.querySelector("h2").innerText = `PROPHECY ${romanNumerals[index - 1]} ALIGNED`;
+    popup.querySelector("p").innerText =
+        index < 7
+            ? "The Aether expands to the next orbit..."
+            : "The Celestial Mechanism nears completion.";
+
+    gsap.fromTo(
+        popup,
+        { opacity: 0, y: -40 },
+        { opacity: 1, y: 30, duration: 1, ease: "expo.out" }
+    );
+
+    gsap.to(popup, {
+        opacity: 0,
+        y: -20,
+        duration: 1,
+        delay: 3.2,
+        ease: "expo.in"
+    });
+}
+
+
+        // Initialize Persistence
+        checkPersistence();
+        applyReturnFromFinale();
+
+
+        function move(e) {
+            if (!dragging || activeIdx === null) return;
+            const rect = system.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const px = e.touches ? e.touches[0].clientX : e.clientX;
+            const py = e.touches ? e.touches[0].clientY : e.clientY;
+            let angle = Math.atan2(py - cy, px - cx) * (180 / Math.PI);
+            if (angle < 0) angle += 360;
+            const p = planetaryBodies[activeIdx];
+            p.ang = angle;
+
+            const diff = Math.min(Math.abs(angle - p.a), Math.abs(angle - p.a - 360), Math.abs(angle - p.a + 360));
+            if (diff < 3.5) {
+                p.ang = p.a; p.locked = true;
+                p.el.classList.add('locked');
+                const idx = activeIdx;
+                dragging = false; activeIdx = null;
+                p.ring.classList.remove('active');
+                triggerPuzzle(idx);
+            }
+        }
+
+        function end() {
+            if (activeIdx !== null && !planetaryBodies[activeIdx].locked) {
+                const p = planetaryBodies[activeIdx];
+                gsap.to(p.el, { scale: 1, duration: 0.3 });
+                p.ring.classList.remove('active');
+                p.well.classList.remove('visible');
+            }
+            dragging = false; activeIdx = null;
+        }
+
+        window.addEventListener('mousemove', move);
+        window.addEventListener('touchmove', move);
+        window.addEventListener('mouseup', end);
+        window.addEventListener('touchend', end);
+
+        function triggerPuzzle(idx) {
+            currentPuz = idx;
+            puzzleTitle.innerText = `PROPHECY ${romanNumerals[idx]}`;
+            puzzleOverlay.classList.add('active');
+        }
+
+        function closePuzzle() {
+            if (currentPuz !== null) {
+                const p = planetaryBodies[currentPuz];
+                p.locked = false;
+                p.el.classList.remove('locked');
+                p.well.classList.remove('visible');
+                p.ang += 15;
+                gsap.to(p.el, { scale: 1, duration: 0.3 });
+            }
+            puzzleOverlay.classList.remove('active');
+            currentPuz = null;
+        }
+
+        function enterTrial() {
+            if (currentPuz === null) return;
+            const challengeNum = currentPuz + 1;
+            window.location.href = `puzzle${challengeNum}.html`;
+        }
+
+        function handleCoreClick() {
+    const lock = document.getElementById('lock-core');
+
+    const lockHint = document.getElementById("lock-instruction");
+if (lockHint) {
+    gsap.to(lockHint, { opacity: 0, duration: 0.6 });
+    localStorage.setItem("golden_lock_clicked", "true");
+}
+
+
+
+
+    // All puzzles complete and now   go to finale
+    if (lock.dataset.finalReady === "true") {
+        gsap.to('.system-wrapper', {
+            scale: 3,
+            opacity: 0,
+            duration: 2,
+            ease: "power2.in"
+        });
+
+        setTimeout(() => {
+            window.location.href = "finale.html";
+        }, 1800);
+
+        return;
+    }
+
+    //Not ready yet
+    whisperTip.innerText = "The seal rejects incomplete harmony.";
+    whisperTip.style.opacity = "1";
+    setTimeout(() => whisperTip.style.opacity = "0", 3000);
+}
+
+function reveal() {
+    statusMsg.innerText = "FINAL SEAL UNLOCKED";
+
+    const lock = document.getElementById('lock-core');
+    const playAgainBtn = document.getElementById("play-again-btn");
+    const lockHint = document.getElementById("lock-instruction");
+
+    //Activate lock visually
+    lock.classList.add('active', 'final-ready');
+    lock.style.cursor = "pointer";
+    lock.dataset.finalReady = "true";
+
+    // Whisper text (soft guidance)
+    whisperTip.innerText = "The seal is complete.";
+    gsap.to(whisperTip, { opacity: 1, duration: 1 });
+    gsap.to(whisperTip, { opacity: 0, duration: 1, delay: 3 });
+
+    //Show bottom lock instruction ONLY if never clicked before
+    if (lockHint && !localStorage.getItem("golden_lock_clicked")) {
+        gsap.to(lockHint, {
+            opacity: 1,
+            duration: 2,
+            delay: 0.8,
+            ease: "power2.out"
+        });
+    }
+
+    //Show PLAY AGAIN button
+    if (playAgainBtn) {
+        gsap.to(playAgainBtn, {
+            opacity: 1,
+            duration: 2,
+            delay: 1.4,
+            ease: "power2.out",
+            onStart: () => {
+                playAgainBtn.style.pointerEvents = "auto";
+            }
+        });
+    }
+}
+
+
+
+        function validateIncantation(input) {
+            if (input.value.toUpperCase() === "ALOHOMORA") {
+                gsap.to('.system-wrapper', { scale: 5, opacity: 0, duration: 2.5, ease: "power2.in" });
+                setTimeout(() => {
+                    document.getElementById('success-screen').style.opacity = "1";
+                    document.getElementById('success-screen').style.pointerEvents = "all";
+                }, 1500);
+            }
+        }
+
+
+
+
+
+
+    function continueBeyondReturn() {
+    const path = localStorage.getItem("abyssal_finale_path");
+
+    gsap.to('.system-wrapper', {
+        scale: 1.8,
+        opacity: 0,
+        duration: 2,
+        ease: "power2.inOut"
+    });
+
+    setTimeout(() => {
+        if (path === "triarch") {
+            window.location.href = "loreBook1.html";
+        } else if (path === "choice") {
+            window.location.href = "loreBook2.html";
+        } else {
+            // fallback (should never happen, but safe)
+            window.location.href = "ascend.html";
+        }
+    }, 1700);
+}
+
+
+
+function playAgain() {
+    // Clear puzzle progress
+    for (let i = 1; i <= 7; i++) {
+        localStorage.removeItem(`prophecy${i}_complete`);
+    }
+
+    // Clear finale state
+    localStorage.removeItem("abyssal_finale_complete");
+    localStorage.removeItem("abyssal_finale_path");
+
+    // Force cinematic intro to play again
+    sessionStorage.removeItem("celestfall_intro_played");
+
+    // Reload page cleanly
+    location.reload();
+}
+
+
+
+
+
+
+
+
+
+
+
+        function loop() {
+            planetaryBodies.forEach((p, i) => {
+                const rad = p.ang * (Math.PI / 180);
+                p.el.style.left = `${50 + Math.cos(rad) * p.r}%`;
+                p.el.style.top = `${50 + Math.sin(rad) * p.r}%`;
+                const ready = (i === 0 || planetaryBodies[i-1].solved) && !p.locked;
+                if (ready) {
+                    p.el.classList.add('interactable');
+                    p.ring.classList.add('available');
+                } else if (!p.locked) {
+                    p.el.classList.remove('interactable');
+                    p.ring.classList.remove('available');
+                }
+            });
+            requestAnimationFrame(loop);
+        }
+        loop();
+
+      function applyReturnFromFinale() {
+    const finaleDone = localStorage.getItem("abyssal_finale_complete");
+    const path = localStorage.getItem("abyssal_finale_path");
+
+    const btn = document.getElementById("post-finale-btn");
+    const instruction = document.getElementById("final-instruction");
+
+    if (finaleDone !== "true") return; //normal gameplay
+
+    // Lock interaction with puzzle world
+    document.body.style.overflow = "hidden";
+
+    // Apply ending-specific atmosphere
+    if (path === "triarch") {
+        document.body.classList.add("return-triarch");
+    }
+
+    if (path === "choice") {
+        document.body.classList.add("return-choice");
+    }
+
+    // Fade in instruction first (guides the eye)
+    gsap.to(instruction, {
+        opacity: 1,
+        duration: 2,
+        delay: 0.6,
+        ease: "power2.out"
+    });
+
+    // Then reveal the CONTinUE button
+    gsap.to(btn, {
+        opacity: 1,
+        duration: 2,
+        delay: 1.4,
+        ease: "power2.out",
+        onStart: () => btn.style.pointerEvents = "auto"
+    });
+}
+
+
+
+
+
+
+
+
+function runIntro(onCompleteCallback) {
+    const lines = document.querySelectorAll('.intro-line');
+
+    const tl = gsap.timeline({
+        onComplete: () => {
+            gsap.to('#cinematic-intro', {
+                opacity: 0,
+                duration: 2.5,
+                ease: "power2.out",
+                onComplete: () => {
+                    document.getElementById('cinematic-intro').remove();
+                    if (typeof onCompleteCallback === "function") {
+                        onCompleteCallback();
+                    }
+                }
+            });
+        }
+    });
+
+    lines.forEach(line => {
+        tl.to(line, { opacity: 1, duration: 2, ease: "power1.inOut" })
+          .to(line, { opacity: 0, duration: 1.4 }, "+=1.1");
+    });
+}
+
+
+
+
+
+// STARTUP CONTROLLER
+// Cinematic intro runs only once per session
+
+window.onload = () => {
+    draw(); // start starfield immediately
+
+    const introPlayed = sessionStorage.getItem("celestfall_intro_played");
+
+    if (!introPlayed) {
+        // First time in this tab/session
+        sessionStorage.setItem("celestfall_intro_played", "true");
+
+        runIntro(() => {
+            // After intro finishes
+            initStars();
+            checkPersistence();
+            applyReturnFromFinale();
+            loop();
+        });
+    } else {
+        // Skip intro completely
+        const intro = document.getElementById("cinematic-intro");
+        if (intro) intro.remove();
+
+        initStars();
+        checkPersistence();
+        applyReturnFromFinale();
+        loop();
+    }
+};
+
+
+
+
+
+
+
+    </script>
+
+
+
+
+
+
+
+</body>
+</html>

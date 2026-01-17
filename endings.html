@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Divergence | Celestfall</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Pirata+One&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --card-bg: #121214;
+            --accent: #9e8352;
+            --ink: #d1d1d1;
+            --gothic: 'Pirata One', system-ui;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--ink);
+            font-family: 'EB Garamond', serif;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        .font-gothic { font-family: var(--gothic); }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+
+        .book-texture {
+            background-image: 
+                linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, transparent 50%, rgba(0,0,0,0.3) 100%),
+                url('https://www.transparenttextures.com/patterns/dark-leather.png');
+        }
+
+        .card-container {
+            perspective: 1000px;
+        }
+
+        .gothic-card {
+            background-color: var(--card-bg);
+            border: 1px solid rgba(158, 131, 82, 0.2);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gothic-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 30px rgba(158, 131, 82, 0.15);
+        }
+
+        .card-ornament {
+            position: absolute;
+            font-size: 2rem;
+            color: var(--accent);
+            opacity: 0.3;
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, transparent 20%, black 130%);
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        .btn-gothic-sm {
+            font-family: var(--gothic);
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 0.6rem 2rem;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+            margin-top: 2rem;
+            z-index: 50;
+        }
+
+        .btn-gothic-sm:hover {
+            background: var(--accent);
+            color: var(--bg-dark);
+            box-shadow: 0 0 15px rgba(158, 131, 82, 0.4);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="selection:bg-yellow-900 selection:text-white">
+    <div class="vignette"></div>
+
+    <main class="relative z-10 min-h-screen flex flex-col items-center justify-center p-6">
+        
+        <header class="text-center mb-16 opacity-0" id="header">
+            <h1 class="font-gothic text-6xl md:text-7xl text-accent uppercase tracking-widest mb-4">The Final Records</h1>
+            <p class="font-cinzel text-xs tracking-[0.4em] text-gray-500 uppercase">Choose the path of restoration or the path of truth</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 w-full max-w-5xl">
+            
+            <!-- Ending 1 Card -->
+            <div class="card-container opacity-0" id="card1">
+                <div class="gothic-card book-texture rounded-sm p-12 flex flex-col items-center text-center h-[480px] justify-center">
+                    <div class="card-ornament top-4 left-4">⌜</div>
+                    <div class="card-ornament top-4 right-4">⌝</div>
+                    <div class="card-ornament bottom-4 left-4">⌞</div>
+                    <div class="card-ornament bottom-4 right-4">⌟</div>
+                    
+                    <h2 class="font-gothic text-5xl text-gray-200 mb-4 uppercase tracking-tighter">THE TRIARCH ENDING</h2>
+                    <div class="h-px w-16 bg-accent/30 mb-6"></div>
+                    <p class="font-serif italic text-xl text-gray-400 mb-4">"Where the stars cease to fall, and the silence of the void becomes a cradle for the new world."</p>
+                    
+                    <div class="font-cinzel text-[10px] tracking-[3px] text-accent/50 uppercase">The Cycle Continues</div>
+                    
+                   <button class="btn-gothic-sm" onclick="goToAscendtwo()">Continue</button>
+                </div>
+            </div>
+
+            <!-- Ending 2 Card -->
+            <div class="card-container opacity-0" id="card2">
+                <div class="gothic-card book-texture rounded-sm p-12 flex flex-col items-center text-center h-[480px] justify-center">
+                    <div class="card-ornament top-4 left-4">⌜</div>
+                    <div class="card-ornament top-4 right-4">⌝</div>
+                    <div class="card-ornament bottom-4 left-4">⌞</div>
+                    <div class="card-ornament bottom-4 right-4">⌟</div>
+
+                    <h2 class="font-gothic text-5xl text-gray-200 mb-4 uppercase tracking-tighter">THE UNBOUND ENDING</h2>
+                    <div class="h-px w-16 bg-accent/30 mb-6"></div>
+                    <p class="font-serif italic text-xl text-gray-400 mb-4">"A fracture in the narrative; the moment the observer realizes they are the myth being told."</p>
+                    
+                    <div class="font-cinzel text-[10px] tracking-[3px] text-accent/50 uppercase">The Veil is Lifted</div>
+                       <button class="btn-gothic-sm" onclick="goToAscendone()">Defy Narrative</button>
+                  
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-16 opacity-0" id="footer-link">
+            <a href="#" onclick="window.history.back()" class="font-cinzel text-[10px] tracking-[4px] text-gray-600 hover:text-accent uppercase transition-colors">
+                — Return to the Archive —
+            </a>
+        </div>
+
+    </main>
+
+    <script>
+        window.onload = () => {
+            const tl = gsap.timeline();
+
+            tl.to("#header", {
+                opacity: 1,
+                y: -20,
+                duration: 1.5,
+                ease: "power3.out"
+            });
+
+            tl.to("#card1", {
+                opacity: 1,
+                x: 0,
+                startAt: { x: -50 },
+                duration: 1.2,
+                ease: "power4.out"
+            }, "-=0.8");
+
+            tl.to("#card2", {
+                opacity: 1,
+                x: 0,
+                startAt: { x: 50 },
+                duration: 1.2,
+                ease: "power4.out"
+            }, "-=1");
+
+            tl.to("#footer-link", {
+                opacity: 1,
+                duration: 1,
+                ease: "power2.out"
+            }, "-=0.5");
+
+            // Subtle parallax for cards
+            document.addEventListener("mousemove", (e) => {
+                const x = (e.clientX / window.innerWidth - 0.5) * 15;
+                const y = (e.clientY / window.innerHeight - 0.5) * 15;
+                
+                gsap.to(".gothic-card", {
+                    rotationY: x,
+                    rotationX: -y,
+                    duration: 1.5,
+                    ease: "power2.out",
+                    overwrite: "auto"
+                });
+            });
+        };
+
+
+        function goToAscendone() {
+    setTimeout(() => {
+        window.location.href = "loreBook2.html";
+    }, 1200);
+}
+
+   
+
+        function goToAscendtwo() {
+
+    setTimeout(() => {
+        window.location.href = "loreBook1.html";
+    }, 1200);
+}
+
+
+    </script>
+</body>
+</html>
