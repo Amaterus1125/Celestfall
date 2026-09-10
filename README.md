@@ -5,6 +5,14 @@
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Celestfall-ff0055?style=for-the-badge&logo=vercel)](https://celestfall.residentharshit.monster/)
 [![GitHub Repo](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/Amaterus1125/Celestfall)
 [![License: MIT](https://img.shields.io/badge/License-MIT-990033?style=for-the-badge)](LICENSE)
+---
+
+<div align="center">
+<img src="https://imgs.search.brave.com/9US-OgsugW5LB0Y9HOfypfwJeClqNdiLmZJagnXSHkw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90NC5m/dGNkbi5uZXQvanBn/LzIxLzEwLzMyLzgx/LzM2MF9GXzIxMTAz/MjgxMjFfZ0hXM3R5/SHNObGxOalhSMDVJ/aHFFdlBQY0M2TW1q/OHEuanBn" alt="Freyja banner" width="500">
+
+
+
+</div>
 
 ---
 
