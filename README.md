@@ -1,3 +1,5 @@
+<div align="center">
+
 # 🌌 Celestfall
 
 > *"When the firmament fractures, the seven seals shall speak. Align the stars, weave the ancient glyphs, and unlock the celestial prophecy."*
@@ -7,8 +9,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-990033?style=for-the-badge)](LICENSE)
 ---
 
-<div align="center">
-<img src="https://imgs.search.brave.com/9US-OgsugW5LB0Y9HOfypfwJeClqNdiLmZJagnXSHkw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90NC5m/dGNkbi5uZXQvanBn/LzIxLzEwLzMyLzgx/LzM2MF9GXzIxMTAz/MjgxMjFfZ0hXM3R5/SHNObGxOalhSMDVJ/aHFFdlBQY0M2TW1q/OHEuanBn" alt="Freyja banner" width="500">
+
+<img src="https://imgs.search.brave.com/9US-OgsugW5LB0Y9HOfypfwJeClqNdiLmZJagnXSHkw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90NC5m/dGNkbi5uZXQvanBn/LzIxLzEwLzMyLzgx/LzM2MF9GXzIxMTAz/MjgxMjFfZ0hXM3R5/SHNObGxOalhSMDVJ/aHFFdlBQY0M2TW1q/OHEuanBn" alt="Freyja banner" width="700">
 
 
 
